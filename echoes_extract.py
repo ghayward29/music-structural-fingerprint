@@ -33,6 +33,10 @@ OUT_NPZ          = globals().get("OUT_NPZ", BASE + "/features/echoes_perstem.npz
 ECHOES_REPO      = globals().get("ECHOES_REPO", "Octavian97/Echoes")
 ECHOES_DIR       = globals().get("ECHOES_DIR", "/content/echoes")   # local cache; NOT Drive (avoid syncing 8.6 GB)
 MAX_PER_PROVIDER = globals().get("MAX_PER_PROVIDER", None)
+# checkpoint / resume: features are saved every CHECKPOINT_EVERY tracks so a
+# dropped Colab runtime can be resumed instead of restarted from scratch.
+CKPT_NPZ         = globals().get("CKPT_NPZ", OUT_NPZ + ".partial.npz")
+CHECKPOINT_EVERY = globals().get("CHECKPOINT_EVERY", 50)
 # manifest column overrides (auto-detected if left None)
 COL_PATH         = globals().get("COL_PATH", None)
 COL_GEN          = globals().get("COL_GEN", None)
@@ -141,11 +145,43 @@ assert "song_features" in _ns, "song_features() not found in stem_features_v2.py
 song_features = _ns["song_features"]
 print(">> extractor: song_features() reused from", STEM_SRC)
 
-# ---- 4) extract over the corpus ------------------------------------------
+# ---- 4) extract over the corpus (with checkpoint / resume) ---------------
+def _save_npz(path, X, y, gen, paths, feat_names):
+    """Atomic save (write tmp, then os.replace) so a crash mid-write can't
+    corrupt an existing checkpoint. The tmp name ends in .npz because
+    np.savez_compressed appends .npz to any path that doesn't already end in it."""
+    tmp = path + ".tmp.npz"
+    np.savez_compressed(
+        tmp,
+        X=(np.vstack(X).astype(np.float32) if len(X) else np.zeros((0, 0), np.float32)),
+        y=np.asarray(y, np.int8),
+        gen=np.asarray(gen),
+        feat_names=np.asarray(feat_names if feat_names is not None else []),
+        paths=np.asarray(paths))
+    os.replace(tmp, path)
+
 X, y, gen, paths = [], [], [], []
 feat_names = None
-t0, fails = time.time(), 0
+done = set()                                   # source paths already extracted
+if os.path.exists(CKPT_NPZ):
+    try:
+        ck = np.load(CKPT_NPZ, allow_pickle=True)
+        X = [row for row in ck["X"]]
+        y = ck["y"].tolist()
+        gen = ck["gen"].tolist()
+        paths = ck["paths"].tolist()
+        fn = ck["feat_names"]
+        feat_names = list(fn) if len(fn) else None
+        done = set(paths)
+        print(f">> resuming from checkpoint: {len(done)} tracks already done ({CKPT_NPZ})")
+    except Exception as e:
+        print(">> WARN: could not read checkpoint, starting fresh:", repr(e))
+        X, y, gen, paths, feat_names, done = [], [], [], [], None, set()
+
+t0, fails, n_proc = time.time(), 0, 0
 for i, (ap, label, lab) in enumerate(records):
+    if ap in done:                             # already extracted on a prior run
+        continue
     try:
         vec, names = song_features(ap)
         vec = np.asarray(vec, np.float32)
@@ -160,9 +196,13 @@ for i, (ap, label, lab) in enumerate(records):
     elif names != feat_names:
         idx = [names.index(n) for n in feat_names]    # reorder to canonical
         vec = vec[idx]
-    X.append(vec); y.append(lab); gen.append(label); paths.append(ap)
-    if (i + 1) % 25 == 0:
-        print(f"   {i+1}/{len(records)}  {(time.time()-t0)/(i+1):.1f}s/track  fails={fails}")
+    X.append(vec); y.append(lab); gen.append(label); paths.append(ap); done.add(ap)
+    n_proc += 1
+    if n_proc % 25 == 0:
+        print(f"   {len(paths)}/{len(records)}  {(time.time()-t0)/n_proc:.1f}s/track  fails={fails}")
+    if n_proc % CHECKPOINT_EVERY == 0:
+        _save_npz(CKPT_NPZ, X, y, gen, paths, feat_names)
+        print(f"   [checkpoint] {len(paths)} tracks saved -> {CKPT_NPZ}")
 
 X = np.vstack(X).astype(np.float32)
 y = np.asarray(y, np.int8)
@@ -172,7 +212,14 @@ if feat_names is None:
     feat_names = [f"f{j}" for j in range(X.shape[1])]
 feat_names = np.asarray(feat_names)
 
-np.savez_compressed(OUT_NPZ, X=X, y=y, gen=gen, feat_names=feat_names, paths=paths)
+tmp = OUT_NPZ + ".tmp.npz"       # .npz suffix: savez_compressed would append it otherwise
+np.savez_compressed(tmp, X=X, y=y, gen=gen, feat_names=feat_names, paths=paths)
+os.replace(tmp, OUT_NPZ)
+if os.path.exists(CKPT_NPZ):                    # run finished cleanly; drop the partial
+    try:
+        os.remove(CKPT_NPZ)
+    except OSError:
+        pass
 print(f">> saved {OUT_NPZ}")
 print(f"   X={X.shape}  AI={int((y==1).sum())}  human={int((y==0).sum())}  fails={fails}")
 print("   per-provider:", {p: int((gen == p).sum()) for p in sorted(set(gen))})

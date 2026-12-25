@@ -33,6 +33,8 @@ OUT_NPZ          = globals().get("OUT_NPZ", BASE + "/features/echoes_perstem.npz
 ECHOES_REPO      = globals().get("ECHOES_REPO", "Octavian97/Echoes")
 ECHOES_DIR       = globals().get("ECHOES_DIR", "/content/echoes")   # local cache; NOT Drive (avoid syncing 8.6 GB)
 MAX_PER_PROVIDER = globals().get("MAX_PER_PROVIDER", None)
+MAX_HUMAN        = globals().get("MAX_HUMAN", None)   # cap human tracks too (None = all)
+HUMAN_DIR        = globals().get("HUMAN_DIR", None)   # folder of human/bona-fide audio -> label 0 (Echoes ships AI only)
 # checkpoint / resume: features are saved every CHECKPOINT_EVERY tracks so a
 # dropped Colab runtime can be resumed instead of restarted from scratch.
 CKPT_NPZ         = globals().get("CKPT_NPZ", OUT_NPZ + ".partial.npz")
@@ -58,6 +60,22 @@ except Exception:
 print(">> downloading Echoes (~8.6 GB, cached) ...")
 local = snapshot_download(repo_id=ECHOES_REPO, repo_type="dataset", local_dir=ECHOES_DIR)
 print("   at", local)
+
+# Echoes ships as a single Echoes.zip (manifest + audio inside). Extract once
+# (cached) and descend into its single top-level folder, so the loose-file
+# logic below works. Harmless on an already-unzipped layout.
+import zipfile
+_zips = glob.glob(os.path.join(local, "*.zip"))
+if _zips and not glob.glob(os.path.join(local, "**", "*.csv"), recursive=True):
+    _ex = os.path.join(ECHOES_DIR, "_extracted")
+    if not (os.path.isdir(_ex) and os.listdir(_ex)):
+        os.makedirs(_ex, exist_ok=True)
+        print(f">> extracting {os.path.basename(_zips[0])} -> {_ex} (one time) ...")
+        with zipfile.ZipFile(_zips[0]) as _zf:
+            _zf.extractall(_ex)
+    _tops = [os.path.join(_ex, d) for d in os.listdir(_ex) if not d.startswith(".")]
+    local = _tops[0] if len(_tops) == 1 and os.path.isdir(_tops[0]) else _ex
+    print(">> dataset root:", local)
 
 # ---- 2) load + parse the manifest ----------------------------------------
 man = None
@@ -115,11 +133,26 @@ for r in rows:
         ap = cand[0]
     human = _is_human(gen, r)
     label = "human" if human else gen
-    if not human and MAX_PER_PROVIDER:
+    cap = MAX_HUMAN if human else MAX_PER_PROVIDER
+    if cap:
         counts[label] = counts.get(label, 0) + 1
-        if counts[label] > MAX_PER_PROVIDER:
+        if counts[label] > cap:
             continue
     records.append((ap, label, 0 if human else 1))
+
+# ---- 2b) external human/bona-fide audio -> label 0 (Echoes has no humans) --
+if HUMAN_DIR:
+    exts = ("*.mp3", "*.wav", "*.flac", "*.m4a", "*.ogg")
+    hfiles = sorted(p for e in exts
+                    for p in glob.glob(os.path.join(HUMAN_DIR, "**", e), recursive=True))
+    added = 0
+    for ap in hfiles:
+        if MAX_HUMAN:
+            counts["human"] = counts.get("human", 0) + 1
+            if counts["human"] > MAX_HUMAN:
+                break
+        records.append((ap, "human", 0)); added += 1
+    print(f">> added {added} human tracks from {HUMAN_DIR}")
 
 provs = sorted({l for _, l, _ in records})
 print(f">> {len(records)} tracks | providers: {provs}")

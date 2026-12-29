@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StructuralPrint &mdash; benchmark &amp; adversarial robustness</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<nav>
+  <div class="wrap row">
+    <a class="brand" href="/">Structural<b>Print</b></a>
+    <div class="links">
+      <a href="/">Detector</a>
+      <a href="/methods.html">Methods &amp; Story</a>
+      <a href="/benchmark.html" class="on">Benchmark</a>
+    </div>
+  </div>
+</nav>
+
+<header class="section first hero">
+  <div class="wrap narrow">
+    <p class="eyebrow">Benchmark &middot; adversarial robustness</p>
+    <h1>Can it survive the edits that beat everything else?</h1>
+    <p class="lead">A detector is only as good as its worst day. So I put StructuralPrint head-to-head against the
+      current open state-of-the-art neural detector, a popular free consumer tool, and the two audio watermarks the
+      industry actually relies on &mdash; then attacked the AI tracks with nine real-world edits to see what still holds.</p>
+  </div>
+</header>
+
+<!-- SETUP -->
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow">The test</p>
+    <h2>One track set, four kinds of detector</h2>
+    <p>I scored a single set of audio through every detector, so the comparison is apples to apples: <strong>12 AI
+      tracks</strong> (eight from Google&rsquo;s Lyria, plus Suno, Udio, MusicGen and Stable Audio), <strong>12 human
+      tracks</strong> from the Free Music Archive, and <strong>36 attacked versions</strong> &mdash; four Lyria songs put
+      through nine edits each. Every detector saw the <em>identical</em> 30-second clip, judged at the same 0.50
+      threshold.</p>
+    <div class="spec">
+      <div class="r"><div class="k">StructuralPrint</div><div class="v">mine &mdash; reads <strong>composition</strong> (per-instrument structure), no artifacts, no watermark</div></div>
+      <div class="r"><div class="k">SONICS SpecTTTra-&alpha;</div><div class="v">the open <strong>neural SOTA</strong> (<code>awsaf49/sonics-spectttra-alpha-120s</code>) &mdash; F1 0.97 on its own benchmark</div></div>
+      <div class="r"><div class="k">aimusicdetector.online</div><div class="v">a popular free <strong>codec-artifact</strong> detector (in-browser linear model)</div></div>
+      <div class="r"><div class="k">AudioSeal &amp; SynthID</div><div class="v">the two leading audio <strong>watermarks</strong> &mdash; results from my earlier watermark-robustness study</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HEADLINE -->
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow">The headline</p>
+    <h2>Composition survives. Artifacts and watermarks wash off.</h2>
+    <p>The nine edits include the three &mdash; speed-up, pitch-shift, slow&#8201;+&#8201;reverb &mdash; that completely
+      remove the AudioSeal watermark. StructuralPrint barely notices them.</p>
+    <div class="duo">
+      <div class="d"><div class="n good">92%</div><div class="l">StructuralPrint &mdash; AI tracks still caught after attack (33/36)</div></div>
+      <div class="d"><div class="n bad">3%</div><div class="l">SONICS neural SOTA &mdash; same attacked tracks (1/36)</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAIR COMPARISON -->
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow">The fairest comparison</p>
+    <h2>Neither of us trained on Lyria</h2>
+    <p>Google&rsquo;s Lyria is in <em>no one&rsquo;s</em> training set here, so it&rsquo;s a clean out-of-distribution
+      test for both detectors. SONICS is genuinely state-of-the-art on the generators it learned (Suno, Udio) &mdash;
+      but point it at a generator it has never heard and it defaults to &ldquo;human.&rdquo; That is the exact failure
+      mode that killed my own earlier whole-song CNN. StructuralPrint, trained leave-one-generator-out on
+      <em>structure</em>, keeps seven of eight.</p>
+    <div class="duo">
+      <div class="d"><div class="n good">7&#8202;/&#8202;8</div><div class="l">StructuralPrint on clean Lyria tracks</div></div>
+      <div class="d"><div class="n bad">1&#8202;/&#8202;8</div><div class="l">SONICS on the same Lyria tracks</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCORECARD -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">The scorecard</p>
+    <h2>Every detector, every metric</h2>
+    <div class="scroll">
+    <table class="ctable">
+      <thead><tr>
+        <th>Detector</th><th>Signal</th><th class="num">AI recall<br/>(clean)</th>
+        <th class="num">Human<br/>specificity</th><th class="num">AI recall<br/>under attack</th>
+      </tr></thead>
+      <tbody>
+        <tr class="me"><td>StructuralPrint</td><td class="ty">composition</td>
+          <td class="num win">11/12</td><td class="num">8/12*</td><td class="num win">33/36&nbsp;(92%)</td></tr>
+        <tr><td>SONICS SpecTTTra-&alpha;</td><td class="ty">neural SOTA</td>
+          <td class="num lose">1/12</td><td class="num win">10/12</td><td class="num lose">1/36</td></tr>
+        <tr><td>aimusicdetector.online</td><td class="ty">codec artifact</td>
+          <td class="num lose">0/8&dagger;</td><td class="num">4/4&dagger;</td><td class="num lose">0/4&dagger;</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="muted narrow" style="margin-top:20px;font-size:14px">
+      *The human subset here is deliberately stacked with StructuralPrint&rsquo;s two known false-positives; on a
+      balanced sample its specificity is ~67% (0.84 AUC in the main 12-generator study).
+      &dagger;The consumer tool was run on a 12-track subset only.
+      All recall/specificity at a 0.50 threshold on the identical 30-second clip.</p>
+  </div>
+</section>
+
+<!-- HEATMAP -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">The robustness map</p>
+    <h2>What survives an edit</h2>
+    <p class="narrow">Each cell is StructuralPrint&rsquo;s AI-probability for one Lyria song after one edit.
+      <span class="chip s"></span>green&nbsp;= still correctly flagged AI (&ge;&#8201;0.50);
+      <span class="chip c"></span>red&nbsp;= slipped under. Thirty-three of thirty-six hold.</p>
+    <div class="scroll">
+    <table class="heat">
+      <thead><tr><th class="rowh">Edit &nbsp;&darr;&nbsp;&nbsp; Song &rarr;</th>
+        <th>Ambient</th><th>Pop</th><th>Sparse</th><th>Dense</th></tr></thead>
+      <tbody>
+        <tr class="clean"><td class="rowh">(clean, no edit)</td><td style="background:rgba(63,107,84,0.45)">0.97</td><td style="background:rgba(63,107,84,0.23)">0.64</td><td style="background:rgba(63,107,84,0.43)">0.93</td><td style="background:rgba(63,107,84,0.39)">0.89</td></tr>
+<tr><td class="rowh">MP3 128 kbps</td><td style="background:rgba(63,107,84,0.46)">0.99</td><td style="background:rgba(63,107,84,0.28)">0.71</td><td style="background:rgba(63,107,84,0.40)">0.89</td><td style="background:rgba(63,107,84,0.32)">0.78</td></tr>
+<tr><td class="rowh">Speed +10%</td><td style="background:rgba(63,107,84,0.44)">0.96</td><td style="background:rgba(63,107,84,0.23)">0.64</td><td style="background:rgba(63,107,84,0.33)">0.79</td><td style="background:rgba(63,107,84,0.25)">0.67</td></tr>
+<tr><td class="rowh">Pitch +2 semitones</td><td style="background:rgba(63,107,84,0.40)">0.90</td><td style="background:rgba(63,107,84,0.35)">0.82</td><td style="background:rgba(63,107,84,0.25)">0.67</td><td style="background:rgba(63,107,84,0.35)">0.81</td></tr>
+<tr><td class="rowh">Slowed + reverb</td><td style="background:rgba(176,73,46,0.27)">0.31</td><td style="background:rgba(63,107,84,0.19)">0.58</td><td style="background:rgba(63,107,84,0.38)">0.87</td><td style="background:rgba(63,107,84,0.15)">0.51</td></tr>
+<tr><td class="rowh">Noise, 20 dB SNR</td><td style="background:rgba(63,107,84,0.44)">0.96</td><td style="background:rgba(63,107,84,0.22)">0.62</td><td style="background:rgba(63,107,84,0.40)">0.89</td><td style="background:rgba(63,107,84,0.34)">0.81</td></tr>
+<tr><td class="rowh">30-second clip</td><td style="background:rgba(63,107,84,0.35)">0.82</td><td style="background:rgba(63,107,84,0.18)">0.57</td><td style="background:rgba(63,107,84,0.39)">0.87</td><td style="background:rgba(63,107,84,0.37)">0.85</td></tr>
+<tr><td class="rowh">Gain −6 dB</td><td style="background:rgba(63,107,84,0.46)">0.98</td><td style="background:rgba(63,107,84,0.28)">0.72</td><td style="background:rgba(63,107,84,0.41)">0.91</td><td style="background:rgba(63,107,84,0.40)">0.90</td></tr>
+<tr><td class="rowh">Stem split (vocal removed)</td><td style="background:rgba(63,107,84,0.16)">0.54</td><td style="background:rgba(176,73,46,0.45)">0.02</td><td style="background:rgba(63,107,84,0.43)">0.93</td><td style="background:rgba(176,73,46,0.26)">0.32</td></tr>
+<tr><td class="rowh">Polarity flip</td><td style="background:rgba(63,107,84,0.46)">0.98</td><td style="background:rgba(63,107,84,0.28)">0.71</td><td style="background:rgba(63,107,84,0.43)">0.94</td><td style="background:rgba(63,107,84,0.35)">0.82</td></tr>
+
+      </tbody>
+    </table>
+    </div>
+    <p class="heatcap">The only edits that break it are <strong>slowed&#8201;+&#8201;reverb</strong> on one track and
+      <strong>stem-splitting</strong> on two &mdash; and stem-splitting is expected, since removing an instrument
+      directly perturbs the per-instrument features StructuralPrint reads. Every format, loudness, pitch, speed, noise
+      and polarity edit leaves the verdict intact.</p>
+  </div>
+</section>
+
+<!-- WATERMARKS -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">The provenance baseline</p>
+    <h2>Why structure beats a watermark you can wash off</h2>
+    <p class="narrow">The industry&rsquo;s real answer to &ldquo;is this AI?&rdquo; is watermarking. In an earlier
+      study I ran these same edits against the two leading audio watermarks. The pattern is the whole argument for a
+      structural layer:</p>
+    <div class="scroll">
+    <table class="ctable">
+      <thead><tr><th>Edit</th><th>AudioSeal</th><th>SynthID</th><th>StructuralPrint</th></tr></thead>
+      <tbody>
+        <tr><td>Speed +10%</td><td class="lose">removed</td><td class="win">survived</td><td class="win">survived</td></tr>
+        <tr><td>Pitch +2 semitones</td><td class="lose">removed</td><td class="win">survived</td><td class="win">survived</td></tr>
+        <tr><td>Slowed + reverb</td><td class="lose">removed</td><td class="win">survived</td><td>3/4 held</td></tr>
+        <tr><td>MP3 128 kbps</td><td>detected*</td><td class="win">survived</td><td class="win">survived</td></tr>
+        <tr><td>Noise / gain / clip</td><td>detected*</td><td class="win">survived</td><td class="win">survived</td></tr>
+        <tr><td>Stem split</td><td>detected*</td><td class="win">survived</td><td>2/4 held</td></tr>
+        <tr><td>Polarity flip</td><td class="lose">code inverted</td><td class="win">survived</td><td class="win">survived</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="muted narrow" style="margin-top:18px;font-size:14px">*AudioSeal&rsquo;s detector still fired, but its
+      16-bit payload was frequently corrupted. &ldquo;Removed&rdquo; means detection fell to chance.</p>
+    <div class="callout"><p>SynthID is robust &mdash; but it only exists if the generator is Google&rsquo;s and chose
+      to embed it. StructuralPrint needs <b>no cooperation from the generator and no clean reference</b>: it reads the
+      music itself. It&rsquo;s the layer that still works on the 90% of AI music that carries no watermark at all.</p></div>
+  </div>
+</section>
+
+<!-- COMPLEMENTARY -->
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow">The honest part</p>
+    <h2>Everyone has a blind spot &mdash; they just differ</h2>
+    <p>No single signal wins outright, and that&rsquo;s the real finding. The three detectors fail in
+      <em>different</em> places:</p>
+    <ul class="clean">
+      <li><b>StructuralPrint</b> wobbles on stem-splitting (it perturbs the very features it reads) and keeps a
+        residual human false-positive rate.</li>
+      <li><b>SONICS</b> &mdash; strong on the generators it trained on &mdash; collapses on unseen ones, calling new AI
+        music &ldquo;human.&rdquo;</li>
+      <li><b>The codec tool</b> catches nothing that isn&rsquo;t already heavily compressed &mdash; clean,
+        high-quality AI music sails straight through.</li>
+    </ul>
+    <p>Because the errors are complementary, robust provenance will ultimately be an <em>ensemble</em> &mdash; and
+      composition is the layer that survives the format changes and watermark-stripping that break the others.</p>
+  </div>
+</section>
+
+<!-- CAVEATS -->
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow">Read the fine print</p>
+    <h2>What this benchmark does &mdash; and doesn&rsquo;t &mdash; show</h2>
+    <ul class="clean">
+      <li><b>Small samples.</b> 12 + 12 clean and 36 attacked tracks show behaviour, not precise accuracy rates.</li>
+      <li><b>SONICS was tested out-of-distribution.</b> It is state-of-the-art on its own generators; this measures
+        <em>transfer</em> &mdash; exactly what StructuralPrint is built for &mdash; not a claim of superiority
+        in-distribution.</li>
+      <li><b>SONICS preprocessing is conservative to it.</b> Its 120-second model was fed tiled 30-second clips;
+        given full-length audio it still caught only 3 of 12. Either way, it did not transfer here.</li>
+      <li><b>The consumer-tool human subset was adversarial</b> &mdash; deliberately stacked with StructuralPrint&rsquo;s
+        own false-positives.</li>
+      <li><b>Watermark figures come from a separate study</b> on 8 Lyria songs, with edit quality bounded by ViSQOL to
+        confirm the watermark itself stays inaudible.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- REPRO -->
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow">Reproducibility</p>
+    <h2>How it was run</h2>
+    <div class="spec">
+      <div class="r"><div class="k">AI tracks</div><div class="v">Google Lyria (8) &middot; Suno &middot; Udio &middot; MusicGen &middot; Stable Audio</div></div>
+      <div class="r"><div class="k">Human tracks</div><div class="v">Free Music Archive (12)</div></div>
+      <div class="r"><div class="k">Attacks</div><div class="v">MP3-128, speed +10%, pitch +2, slow + reverb, noise 20&nbsp;dB&nbsp;SNR, 0:30 clip, gain &minus;6&nbsp;dB, stem-split (Demucs), polarity flip</div></div>
+      <div class="r"><div class="k">Input</div><div class="v">identical central 30&nbsp;s per track &middot; 0.50 decision threshold</div></div>
+      <div class="r"><div class="k">Neural baseline</div><div class="v"><code>sonics-spectttra-alpha-120s</code> (MIT), run locally on CPU</div></div>
+      <div class="r"><div class="k">Quality bound</div><div class="v">edits kept within listenable range; AudioSeal study used ViSQOL to confirm inaudibility</div></div>
+    </div>
+    <p style="margin-top:22px"><a href="/">&larr; Try the detector</a> &nbsp;&middot;&nbsp; <a href="/methods.html">Read the methods &amp; story &rarr;</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    StructuralPrint &mdash; a research prototype by Griffin Hayward<br/>
+    Benchmark: StructuralPrint vs SONICS (neural SOTA) vs a consumer codec detector vs AudioSeal &amp; SynthID watermarks &middot; identical 30-second clips, 0.50 threshold
+  </div>
+</footer>
+
+</body>
+</html>

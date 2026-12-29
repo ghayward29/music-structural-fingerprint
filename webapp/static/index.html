@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StructuralPrint — detecting AI music by its structure</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<nav>
+  <div class="wrap row">
+    <a class="brand" href="/">Structural<b>Print</b></a>
+    <div class="links">
+      <a href="/" class="on">Detector</a>
+      <a href="/methods.html">Methods &amp; Story</a>
+      <a href="/benchmark.html">Benchmark</a>
+    </div>
+  </div>
+</nav>
+
+<header class="section first hero">
+  <div class="wrap">
+    <p class="eyebrow">AI-music detection · research prototype</p>
+    <h1>Written by a person,<br/>or built by a machine?</h1>
+    <p class="lead">StructuralPrint answers that from a song's <em>architecture</em> — how its
+      instruments are arranged over time — not from audio fingerprints that break on the next model.</p>
+    <p class="meta-line">Runs locally · nothing is uploaded · 30-second analysis window</p>
+
+    <div class="analyzer">
+      <div id="drop" class="drop">
+        <div class="big">Drop an audio file to analyze</div>
+        <div class="hint">or click to choose — mp3 · wav · flac · m4a · ogg — up to 60 MB</div>
+        <input id="file" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac" hidden />
+      </div>
+
+      <div id="filebar" class="filebar">
+        <span class="fname" id="fname"></span>
+        <button id="go" class="go">Analyze</button>
+      </div>
+
+      <div id="err" class="err"></div>
+
+      <div id="progress" class="progress">
+        <div class="steps">
+          <div class="step">Read audio</div>
+          <div class="step">Separate 6 stems</div>
+          <div class="step">Measure structure</div>
+          <div class="step">Score</div>
+        </div>
+        <div class="bar"><i id="barfill"></i></div>
+        <div class="note">Stem separation is the slow step — about 10–20 seconds on a laptop.</div>
+      </div>
+
+      <div id="results" class="results">
+        <div class="verdict">
+          <div class="label" id="vlabel">—</div>
+          <div class="sub" id="vsub"></div>
+          <div class="meter">
+            <div class="scale"><div class="tick" id="tick" style="left:50%"></div></div>
+            <div class="ends"><span>Human</span><span>AI</span></div>
+          </div>
+          <div class="bignum"><span id="bignum">—</span><span class="u">% likely AI</span></div>
+          <div class="vfile" id="vfile"></div>
+        </div>
+
+        <div class="grid2">
+          <div class="cell">
+            <h3>What the song is made of</h3>
+            <p class="cap">The six stems Demucs isolated — by how much each plays</p>
+            <div id="stems"></div>
+          </div>
+          <div class="cell">
+            <h3>What drove this verdict</h3>
+            <p class="cap">The structural traits that moved the score, and which way</p>
+            <div id="drivers"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2>It reads the arrangement, not the audio</h2>
+    <p class="lead">Most detectors hunt for artifacts — subtle noise a specific generator leaves in the waveform.
+      Those clues vanish the moment a new model appears. StructuralPrint asks a sturdier question:
+      is this song <em>composed</em> like something a human made?</p>
+
+    <div class="flow">
+      <div class="node"><div class="n">01</div><div>
+        <div class="t">Separate into six stems</div>
+        <div class="d">The open-source separator <strong>Demucs</strong> (<code class="mono">htdemucs_6s</code>) splits the track into
+          drums, bass, vocals, guitar, piano, and an “other” catch-all — so each instrument can be studied on its own.</div></div></div>
+      <div class="node"><div class="n">02</div><div>
+        <div class="t">Measure how each stem behaves</div>
+        <div class="d">For every stem: how much of the clip it plays, its loudness and how that fluctuates, how often it enters and
+          drops out, how repetitive it is, and how sharply it changes section — eight measurements per stem.</div></div></div>
+      <div class="node"><div class="n">03</div><div>
+        <div class="t">Measure the ensemble</div>
+        <div class="d">Then how the parts interact: how in-sync instruments start, how many play at once, and how predictable the
+          arrangement is overall — four cross-instrument measurements.</div></div></div>
+      <div class="node"><div class="n">04</div><div>
+        <div class="t">Score all 52, then explain</div>
+        <div class="d">That makes <strong>52 structural features</strong> (6 × 8 + 4). <em>Every one is kept on purpose</em> —
+          I tested pruning them to a smaller “core,” and it consistently did worse, so the full set wins. They go to a
+          calibrated classifier trained on thousands of human and AI songs, which returns one likelihood and shows which traits tipped it.</div></div></div>
+    </div>
+
+    <div class="callout">
+      <p>The tell, plainly: today's generators tend to build music that is <b>too tidy</b> — sections that repeat a shade
+      too regularly, instruments that enter too predictably, arrangements a little too clean. Human records are messier in
+      ways that are hard to fake. StructuralPrint is a meter for that messiness.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section class="section" id="research">
+  <div class="wrap">
+    <p class="eyebrow">The evidence</p>
+    <h2>The real test: generators it has never seen</h2>
+    <p class="lead">Scoring well on familiar models is easy. The honest test is a brand-new generator. So the model is
+      evaluated <em>leave-one-generator-out</em>: trained on 11 AI generators, tested on a 12th it never saw — repeated for all twelve.</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="big">12</div><div class="lab">AI generators</div></div>
+      <div class="kpi"><div class="big">4,468</div><div class="lab">AI tracks</div></div>
+      <div class="kpi"><div class="big" id="kauc">0.84</div><div class="lab">AUC · unseen generator</div></div>
+      <div class="kpi"><div class="big" id="kcv">0.93</div><div class="lab">AUC · familiar</div></div>
+    </div>
+
+    <div class="two">
+      <div class="panel">
+        <h3>It isn't cheating on genre</h3>
+        <p>A fair worry: maybe it just learns “this genre = AI.” To rule that out, the human songs were swapped for the
+          <em>exact originals</em> the generators were seeded from — identical genres on both sides. The score didn't move.
+          It's reading composition, not style.</p>
+      </div>
+      <div class="panel">
+        <h3>Its honest blind spot: MusicGen</h3>
+        <p>Meta's MusicGen makes <em>instrumental</em>, library-style music with no vocals and looser structure — which
+          genuinely resembles a human instrumental recording. On the traits that expose song generators, it reads as human.
+          Naming the gap matters more than hiding it.</p>
+      </div>
+    </div>
+
+    <p class="muted" style="margin-top:28px;font-size:15px">
+      Want the full story — the earlier versions, the dead end that reshaped the approach, and the stack it's built on?
+      <a href="/methods.html">Read the methods &amp; story →</a>
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    StructuralPrint — a research prototype by Griffin Hayward<br/>
+    Built in Python · Demucs · librosa · scikit-learn · FastAPI · Trained on the Echoes corpus vs the Free Music Archive<br/>
+    A likelihood, not a verdict — best read alongside other evidence.
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

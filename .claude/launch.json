@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "structuralprint",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "run", "--python", "3.11",
+        "--with", "fastapi",
+        "--with", "uvicorn",
+        "--with", "python-multipart",
+        "--with", "joblib",
+        "--with", "numpy",
+        "--with", "scipy",
+        "--with", "scikit-learn",
+        "--with", "librosa",
+        "--with", "soundfile",
+        "--with", "torch",
+        "--with", "torchaudio",
+        "--with", "demucs",
+        "uvicorn", "server:app",
+        "--app-dir", "webapp",
+        "--host", "127.0.0.1",
+        "--port", "8000"
+      ],
+      "port": 8000
+    }
+  ]
+}

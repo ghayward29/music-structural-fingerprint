@@ -67,3 +67,4 @@ data/human/*
 # ── Trained CNN weights (large binary, not redistributed) ─────────────────────
 classifier/model.pth
 classifier/training_curves.png
+_benchclips/

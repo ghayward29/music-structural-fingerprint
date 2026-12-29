@@ -154,10 +154,14 @@ Staged to cap spend:
   `"deformer"`. It monkeypatches the separator inside the reused
   `song_features()`, so features + LOPO are untouched. DeFormer output defaults
   to `features/echoes_perstem_deformer.npz` (keeps the Demucs run intact).
-- **[TODO, on GPU]** `features/echoes_perstem_deformer.npz`, then a results
-  table appended to [`docs/ECHOES_LOPO_RESULTS.md`](ECHOES_LOPO_RESULTS.md):
-  Demucs vs DeFormer, mean LOPO AUC + gap per model/arm, with the human-split
-  spread.
+- **[DONE]** [`src/echoes_ab_compare.py`](../src/echoes_ab_compare.py) — runs
+  the *same* LOPO harness (reused from `echoes_lopo.py`) on both feature files
+  and prints a markdown table: mean LOPO AUC ± across-provider spread, Δ (B−A)
+  flagged at |Δ|≥0.02, and the gap per model/arm. Deterministic-harness and
+  signal-direction logic unit-tested green.
+- **[TODO, on GPU]** `features/echoes_perstem_deformer.npz`, then run
+  `echoes_ab_compare.py` and paste its table into
+  [`docs/ECHOES_LOPO_RESULTS.md`](ECHOES_LOPO_RESULTS.md).
 
 ## 7. How to run the smoke test (Colab Pro, L4)
 
@@ -182,8 +186,14 @@ the returned stem shape, and whether the ndarray input path was needed (if
 re-run). Confirm the 12 printed names match `DEFORMER_STEMS` (no
 `!! name mismatch`). Note the printed **s/track** — that × corpus is the full-run
 cost. Then scale to the pilot (`MAX_PER_PROVIDER = 100`, drop `OUT_NPZ` to use
-the default `…_deformer.npz`) and run `echoes_lopo.py` with the **same config
-block** used for the Demucs `echoes_perstem.npz`.
+the default `…_deformer.npz`) and read the comparison directly:
+
+```python
+NPZ_A = BASE + "/features/echoes_perstem.npz"            # demucs
+NPZ_B = BASE + "/features/echoes_perstem_deformer.npz"   # deformer
+OUT_MD = BASE + "/docs/_deformer_ab_table.md"
+exec(open(BASE + "/code/echoes_ab_compare.py").read())
+```
 
 **Effort:** Design A code is done; remaining cost is GPU extraction time
 (≈ measured s/track × corpus). Design B is a second pass only if A pays off.

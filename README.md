@@ -38,8 +38,8 @@ not memorisation of a known one.
   its verdict on ~92% of attacked tracks. On Google Lyria tracks — out-of-distribution for
   every detector tested — it flags 7/8 vs 1/8 for an open neural SOTA detector (SONICS).
 
-See [`docs/`](docs/) for the full research memos, the pipeline audit, and the Echoes LOPO
-write-up, and the live **Benchmark** page in the web app for the detector comparison.
+See [`docs/`](docs/) for the full research memos and the Echoes LOPO write-up, and the live
+**Benchmark** page in the web app for the detector comparison.
 
 ## Web app
 
@@ -71,7 +71,7 @@ uvicorn webapp.server:app --port 8000
 │   ├── server.py              #   API + scoring (reuses src/stem_features_v2.py)
 │   ├── train_model.py         #   trains webapp/model/structuralprint.joblib
 │   └── static/                #   detector · methods · benchmark pages
-├── docs/                      # research memos (PDF/MD), pipeline audit, LOPO results, v5 explainer
+├── docs/                      # research memos (PDF/MD), Echoes LOPO results, v5 explainer
 ├── notebooks/                 # echoes_colab.ipynb — GPU extraction + LOPO run
 ├── legacy/                    # earlier symbolic/MIDI + piano-roll-CNN phase (v1–v5, see below)
 ├── data/                      # data directory layout (contents mostly not committed)

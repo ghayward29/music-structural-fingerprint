@@ -102,6 +102,10 @@ version history.
 - Feature vectors and large binaries are not redistributed; the trained model bundle is the
   primary shareable artifact.
 
+## License
+
+Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE): free for research, study, and other noncommercial use; commercial use is reserved by the author.
+
 ## Citations
 
 **SONICS dataset:**

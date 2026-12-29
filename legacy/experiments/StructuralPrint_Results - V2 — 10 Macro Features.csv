@@ -1,0 +1,28 @@
+StructuralPrint v2.0: 10 Macro-Structural Features — SONICS Dataset (500 AI vs 464 Human),,,,,,,,,,
+Feature Info,,,Human Songs (n=464),,,AI Songs (n=500),,,Comparison,
+Feature,What It Measures,Category,Human Mean,Human Std,L2 Coef,AI Mean,AI Std,L1 Coef,Cohen's d,Direction
+ssm_symmetry_index,Geometric regularity of SSM block structure,Macro-structural (SSM),0.0081,—,-0.4638,0.0079,—,-0.3910,0.068,↓ human
+ssm_novelty_decay,Rate at which new material stops appearing,Macro-structural (SSM),-0.0009,—,-0.2469,-0.0017,—,-0.1968,0.534,↓ human
+ssm_avg_similarity,Mean measure-to-measure similarity across song,Macro-structural (SSM),0.1950,—,0.7339,0.1946,—,0.6715,0.006,↓ human
+ssm_diagonal_dominance,Adjacent vs distant measure similarity difference,Macro-structural (SSM),0.0394,—,0.1335,0.0374,—,0.1185,0.065,↓ human
+cadence_periodicity_score,Fraction of phrase endings on integer bar grid,Macro-structural (Cadence),1.0000,—,0.0000,1.0000,—,0.0000,0.000,—
+cadence_periodicity_entropy,Shannon entropy of inter-cadence interval dist.,Macro-structural (Cadence),1.4640,—,-0.2839,1.4328,—,-0.2826,0.189,↓ human
+cadence_count,Raw count of detected harmonic landing points,Macro-structural (Cadence),320.4400,—,-1.2733,215.4800,—,-1.2917,0.818,↓ human
+lz_compression_ratio,zlib compression ratio of melody token string,Information-theoretic,0.2275,—,-0.4231,0.2334,—,-0.4185,0.214,↑ AI
+phrase_repetition_fidelity,Avg similarity between phrase and its best match,Information-theoretic,0.1200,—,0.8358,0.1204,—,0.8077,0.055,↑ AI
+chorus_edit_distance,Normalized edit distance between two best-match phrases,Information-theoretic,0.7432,—,1.1330,0.7588,—,1.1166,0.232,↑ AI
+,,,,,,,,,,
+,,,,,,,,,,
+"Classifier Performance (80/20 stratified split, n=964)",,,,,,,,,,
+Model,Accuracy,Precision,Recall,F1,,,,,,
+LR L2,0.6891,0.6754,0.7700,0.7196,,,,,,
+LR L1,0.6891,0.6754,0.7700,0.7196,,,,,,
+,,,,,,,,,,
+,,,,,,,,,,
+Legend,,,,,,,,,,
+"Red — AI scores higher, Cohen's d ≥ 0.2",,,,,,,,,,
+"Green — Human scores higher, Cohen's d ≥ 0.2",,,,,,,,,,
+"Grey — Negligible difference, Cohen's d < 0.2",,,,,,,,,,
+Yellow — Zeroed out by L1 Lasso (no predictive signal),,,,,,,,,,
+,,,,,,,,,,
+"Cohen's d: < 0.2 = negligible, 0.2–0.5 = small, 0.5–0.8 = medium, > 0.8 = large. n=964 (500 AI: Suno+Udio SONICS; 464 human: YouTube downloads). Classifier accuracy 69% vs 52% baseline. Features extracted via structural_print_v3.py (Demucs htdemucs → Basic Pitch ONNX → music21 → 4-beat window segmentation).",,,,,,,,,,

@@ -65,5 +65,6 @@ data/human/*
 !data/human/.gitkeep
 
 # ── Trained CNN weights (large binary, not redistributed) ─────────────────────
-classifier/model.pth
-classifier/training_curves.png
+legacy/classifier/model.pth
+legacy/classifier/training_curves.png
+_benchclips/

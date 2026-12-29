@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StructuralPrint — methods &amp; the road to this version</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<nav>
+  <div class="wrap row">
+    <a class="brand" href="/">Structural<b>Print</b></a>
+    <div class="links">
+      <a href="/">Detector</a>
+      <a href="/methods.html" class="on">Methods &amp; Story</a>
+      <a href="/benchmark.html">Benchmark</a>
+    </div>
+  </div>
+</nav>
+
+<header class="section first hero">
+  <div class="wrap narrow">
+    <p class="eyebrow">Methods &amp; story</p>
+    <h1>How I taught a model to hear the difference</h1>
+    <p class="lead">StructuralPrint didn't arrive fully formed. It's the third major rethink of one idea —
+      that AI-generated music gives itself away not in its <em>sound</em> but in its <em>structure</em>. Here's the
+      road to the current version: what I tried, the dead end that reshaped it, and how it's built.</p>
+  </div>
+</header>
+
+<!-- THE IDEA -->
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow">The premise</p>
+    <h2>Fingerprints break. Composition is harder to fake.</h2>
+    <p>Most AI-audio detectors learn the <em>artifacts</em> of a specific generator — spectral quirks, codec
+      residue, a particular hiss. They score beautifully on the model they were trained on and fall apart on the next
+      one. New generators ship monthly, so an artifact detector is always one release behind.</p>
+    <p>My bet was different: that AI music is distinguishable by <strong>how it is put together</strong> — the way
+      instruments enter and leave, how repetitive each part is, how the arrangement breathes. A convincing timbre is
+      easy; a convincingly <em>human</em> arrangement is hard. If that's true, a structural detector should survive
+      generators it has never heard. The whole project is a test of that bet.</p>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow">The road here</p>
+    <h2>Three versions, one idea</h2>
+
+    <div class="tl">
+      <div class="ev">
+        <div class="ver">v1 – v3 · symbolic &amp; compositional</div>
+        <div class="h">Counting notes</div>
+        <div class="d">The first versions transcribed music to symbolic form and measured composition directly:
+          28 note-level features (interval and rhythm statistics), later distilled to compact sets of macro and
+          audio-domain scalars — chroma self-similarity, chord compressibility, timing regularity. The intuition was
+          right, but as plain tabular numbers these features barely separated the classes
+          (<span class="stat">≈ 0.67 AUC</span>). The signal was there; the representation was too blunt.</div>
+      </div>
+
+      <div class="ev">
+        <div class="ver">v4 – v5 · the whole-song CNN</div>
+        <div class="h">Turning a song into a picture</div>
+        <div class="d">Next I rendered each track's self-similarity matrix — a grid of how every moment echoes every
+          other — as a 128×128 image, and fed it to a ResNet-18 (transfer-learned) alongside a small MLP on audio
+          scalars. With proper 5-fold out-of-fold cross-validation on ~960 songs it reached
+          <span class="stat">0.892 AUC</span>. Genuinely good — and the version I'd have shown in an interview.</div>
+      </div>
+
+      <div class="ev">
+        <div class="ver">the dead end</div>
+        <div class="h">It was memorizing the generator</div>
+        <div class="d">Then I ran the test that mattered: train on one generator, test on another it had never seen.
+          The CNN <strong>collapsed to chance</strong> (<span class="stat">≈ 0.48 AUC</span>). It hadn't learned
+          “AI-ness” — it had memorized the visual texture of one generator's self-similarity. The impressive number
+          was a mirage. That failure is what reshaped the whole project.</div>
+      </div>
+
+      <div class="ev">
+        <div class="ver">current · per-instrument structure</div>
+        <div class="h">Pull the band apart, then measure it</div>
+        <div class="d">The fix: stop looking at the song as one blended texture. I separate every track into six
+          instrument stems with Demucs, then measure each one's behaviour over time plus how they interact — 52
+          features in all. In-mixture it reached <span class="stat">0.956 AUC</span>, beating the CNN outright — and
+          crucially, where the CNN went to chance across generators, this <em>held</em>
+          (<span class="stat">≈ 0.80 AUC</span> on a held-out generator).</div>
+      </div>
+
+      <div class="ev now">
+        <div class="ver">this phase · the 12-generator proof</div>
+        <div class="h">Twelve generators, left one out</div>
+        <div class="d">To prove generalization properly I scaled to the Echoes corpus: 4,468 AI tracks from
+          <strong>12 different generators</strong>, against human recordings from the Free Music Archive. Trained on
+          11, tested on the 12th — for all twelve. Familiar generators <span class="stat">0.93 AUC</span>; genuinely
+          unseen ones <span class="stat">0.84 AUC</span>. The structural signal travels.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THE 52 -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">The representation</p>
+    <h2>Why 52 features — and why none got cut</h2>
+    <p class="lead narrow">After separating a track into <strong>six stems</strong> — drums, bass, vocals, guitar,
+      piano, and an “other” catch-all — I compute eight time-behaviour measurements on each, plus four that describe
+      the ensemble. Six × eight, plus four, is 52.</p>
+
+    <div class="two">
+      <div class="panel">
+        <h3>Eight per stem</h3>
+        <p style="margin-bottom:12px">How each instrument behaves across the clip:</p>
+        <ul class="clean" style="font-size:14.5px">
+          <li><b>Activity fraction</b> — how much of the clip it plays</li>
+          <li><b>Loudness</b> — its level in the mix, and <b>how that fluctuates</b></li>
+          <li><b>Entrances</b> — how often it enters and drops out</li>
+          <li><b>Repetition</b> — how self-repeating it is, and the strength of its main loop</li>
+          <li><b>Sectioning</b> — how often it changes section, and how sharply</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Four across the ensemble</h3>
+        <p style="margin-bottom:12px">How the parts fit together:</p>
+        <ul class="clean" style="font-size:14.5px">
+          <li><b>Start-sync</b> — do instruments enter in lockstep?</li>
+          <li><b>Density</b> — how many play at once, on average…</li>
+          <li><b>…and its variation</b> — does that density ebb and flow?</li>
+          <li><b>Arrangement entropy</b> — how unpredictable the overall layout is</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <p>I expected to prune these to a lean “invariant core.” I tested exactly that — keeping only the most
+      transferable features — and it <b>consistently scored worse</b>. So the finding is the opposite of what I
+      assumed: <b>keep all 52</b>. The full set generalizes best, and the honest result is more interesting than the
+      tidy one I went looking for.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RIGOR -->
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow">Making the number honest</p>
+    <h2>The guardrails</h2>
+    <p>It's easy to get a flattering accuracy and fool yourself. These are the checks that keep this one honest:</p>
+    <ul class="clean">
+      <li><b>Leave-one-generator-out.</b> The headline isn't accuracy on familiar models — it's accuracy on a
+        generator the model never trained on, averaged over all twelve.</li>
+      <li><b>A content-matched control.</b> To be sure it wasn't just learning genre, I re-ran it with the human
+        songs swapped for the <em>exact</em> originals the generators were seeded from. Same genres on both sides —
+        the score held. It's reading composition, not style.</li>
+      <li><b>Balanced, calibrated scoring.</b> The shipped model is trained on a balanced human/AI set and
+        probability-calibrated, so the number it shows you is a real likelihood, not a raw margin.</li>
+      <li><b>Out-of-fold cross-validation throughout.</b> Every quoted figure scores each song with a model fold
+        that never saw it — no single lucky split.</li>
+      <li><b>A stated blind spot.</b> MusicGen (instrumental, loosely structured) reads as human on these traits.
+        I report it rather than bury it.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- STACK -->
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow">Under the hood</p>
+    <h2>Built in Python</h2>
+    <p>End to end — feature extraction, modeling, and this interface — it's a Python project. The deliberately
+      “classical” modeling (no deep net in the final pipeline) is part of the point: the structural features carry the
+      signal, so the model can stay small, fast, calibrated, and interpretable.</p>
+
+    <div class="spec">
+      <div class="r"><div class="k">Language</div><div class="v">Python 3.11</div></div>
+      <div class="r"><div class="k">Stem separation</div><div class="v"><code>Demucs</code> (<code>htdemucs_6s</code>) on <code>PyTorch</code> / <code>torchaudio</code></div></div>
+      <div class="r"><div class="k">Audio &amp; features</div><div class="v"><code>librosa</code>, <code>numpy</code>, <code>scipy</code>, <code>soundfile</code></div></div>
+      <div class="r"><div class="k">Modeling</div><div class="v"><code>scikit-learn</code> — logistic regression &amp; histogram gradient boosting, probability calibration, stratified CV; <code>joblib</code> for persistence</div></div>
+      <div class="r"><div class="k">Earlier CNN (v4–v5)</div><div class="v"><code>PyTorch</code> + <code>torchvision</code> — ResNet-18 transfer learning on self-similarity images</div></div>
+      <div class="r"><div class="k">This web app</div><div class="v"><code>FastAPI</code> + <code>Uvicorn</code>, vanilla HTML / CSS / JS — runs entirely on-device</div></div>
+      <div class="r"><div class="k">Compute</div><div class="v">Google Colab (T4) for corpus extraction; Apple Silicon for the full 12-generator run</div></div>
+      <div class="r"><div class="k">Data</div><div class="v">Echoes (12 generators, 4,468 AI tracks) · Free Music Archive (human reference)</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">The honest scorecard</p>
+    <h2>Every number, in context</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="big">0.48</div><div class="lab">old CNN · unseen generator</div></div>
+      <div class="kpi"><div class="big">0.96</div><div class="lab">per-stem · in-mixture</div></div>
+      <div class="kpi"><div class="big">0.93</div><div class="lab">current · familiar generator</div></div>
+      <div class="kpi"><div class="big">0.84</div><div class="lab">current · unseen generator</div></div>
+    </div>
+    <p class="muted narrow" style="margin-top:22px;font-size:15px">Figures are AUC (area under the ROC curve;
+      0.5 is a coin flip, 1.0 is perfect). The story in one line: the old whole-song CNN looked strong but couldn't
+      transfer; the per-instrument approach is both stronger in-mixture and, unlike the CNN, keeps most of its skill on
+      generators it has never seen.</p>
+  </div>
+</section>
+
+<!-- NEXT -->
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow">What's next</p>
+    <h2>Sharper stems, harder cases</h2>
+    <p>Everything here rides on the quality of the stem separation. Meta's newer separator, <strong>DeFormer</strong>
+      (12 stems), should give cleaner parts — which could sharpen these exact features and, ideally, start to close the
+      MusicGen gap. It needs more GPU memory than the free hardware I used, so it's the natural next evaluation leg
+      rather than a drop-in change. Beyond that: more generators as they appear, and domain-adaptation methods to push
+      unseen-generator performance higher still.</p>
+    <p style="margin-top:18px"><a href="/">← Try the detector</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    StructuralPrint — a research prototype by Griffin Hayward<br/>
+    Built in Python · Demucs · librosa · scikit-learn · FastAPI · Trained on the Echoes corpus vs the Free Music Archive
+  </div>
+</footer>
+
+</body>
+</html>

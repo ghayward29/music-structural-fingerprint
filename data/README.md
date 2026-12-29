@@ -36,7 +36,7 @@ To reproduce the full training run from scratch:
    (use `yt-dlp`; see `StructuralPrint_Training.ipynb` for the full Colab pipeline)
 3. Run Demucs + Basic Pitch on both sets → MIDI files in `data/midi/fake/` and `data/midi/real/`
 4. Run `extract_features_28()` on all MIDIs → feature matrix
-5. Retrain classifiers → place PKL files in `classifier/`
+5. Retrain classifiers → place PKL files in `legacy/classifier/`
 
 The `StructuralPrint_Training.ipynb` notebook automates steps 2–5 on Google Colab.
 
@@ -44,4 +44,4 @@ The `StructuralPrint_Training.ipynb` notebook automates steps 2–5 on Google Co
 
 `.npz` feature matrices (`data/features.npz`, `data/features_stems.npz`, etc.) are not
 committed — they are excluded by `*.npz` in `.gitignore`. The trained classifiers in
-`classifier/` are the primary shareable artifact from each training run.
+`legacy/classifier/` are the primary shareable artifact from each training run.

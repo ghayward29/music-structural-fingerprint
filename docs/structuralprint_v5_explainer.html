@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StructuralPrint v5.0, Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4EEE2;
+    --paper2:#FCFAF4;
+    --ink:#221D18;
+    --ink-soft:#6A6055;
+    --line:#DACEBC;
+    --human:#1E8A6E;
+    --human-soft:#DCEEE7;
+    --ai:#C2562F;
+    --ai-soft:#F4DFD4;
+    --gold:#B5852A;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Hanken Grotesk",sans-serif;
+    font-size:19px;
+    line-height:1.72;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* subtle paper grain */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.04;
+    background-image:radial-gradient(var(--ink) .5px,transparent .5px);
+    background-size:4px 4px;
+  }
+  .wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 26px;}
+
+  /* ---------- HERO ---------- */
+  header.hero{padding:78px 0 30px;}
+  .eyebrow{
+    font-family:"Spline Sans Mono",monospace;font-size:13px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--ai);margin:0 0 22px;
+  }
+  h1{
+    font-family:"Fraunces",serif;font-weight:600;font-size:clamp(34px,6.4vw,60px);
+    line-height:1.04;letter-spacing:-.015em;margin:0 0 26px;max-width:14ch;
+  }
+  .standfirst{font-size:21px;color:var(--ink-soft);max-width:60ch;margin:0;}
+  .rule{height:2px;background:var(--ink);margin:46px 0 0;opacity:.85;}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:52px 0;border-bottom:1px solid var(--line);}
+  .secnum{
+    font-family:"Spline Sans Mono",monospace;font-size:13px;letter-spacing:.18em;
+    color:var(--gold);text-transform:uppercase;display:block;margin-bottom:14px;
+  }
+  h2{
+    font-family:"Fraunces",serif;font-weight:600;font-size:clamp(26px,4.4vw,38px);
+    line-height:1.12;letter-spacing:-.01em;margin:0 0 22px;
+  }
+  h3{font-family:"Fraunces",serif;font-weight:600;font-size:23px;margin:34px 0 10px;}
+  p{margin:0 0 18px;}
+  strong{font-weight:700;}
+  .lead{font-size:21px;}
+  .human-word{color:var(--human);font-weight:700;}
+  .ai-word{color:var(--ai);font-weight:700;}
+  code,.mono{font-family:"Spline Sans Mono",monospace;font-size:.86em;
+    background:var(--paper2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;}
+
+  /* pull quote */
+  .pull{
+    font-family:"Fraunces",serif;font-weight:500;font-size:clamp(22px,3.6vw,30px);
+    line-height:1.28;color:var(--ink);border-left:4px solid var(--ai);
+    padding:6px 0 6px 24px;margin:34px 0;
+  }
+
+  /* figure */
+  figure{margin:34px 0;}
+  figure svg{display:block;width:100%;height:auto;
+    background:var(--paper2);border:1px solid var(--line);border-radius:14px;}
+  figcaption{font-size:15px;color:var(--ink-soft);margin-top:12px;padding:0 4px;
+    font-style:italic;}
+
+  /* callout */
+  .callout{background:var(--paper2);border:1px solid var(--line);border-radius:14px;
+    padding:22px 24px;margin:30px 0;}
+  .callout .tag{font-family:"Spline Sans Mono",monospace;font-size:12px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 8px;}
+  .callout p:last-child{margin-bottom:0;}
+
+  /* result cards */
+  .cards{display:grid;grid-template-columns:1fr;gap:16px;margin:30px 0;}
+  @media(min-width:640px){.cards{grid-template-columns:repeat(3,1fr);}}
+  .card{background:var(--paper2);border:1px solid var(--line);border-radius:14px;
+    padding:20px;display:flex;flex-direction:column;gap:8px;}
+  .card .mark{font-family:"Fraunces",serif;font-size:30px;font-weight:600;line-height:1;}
+  .card h4{font-family:"Fraunces",serif;font-size:19px;margin:0;font-weight:600;}
+  .card .score{font-family:"Spline Sans Mono",monospace;font-size:13px;color:var(--ink-soft);}
+  .card p{font-size:15px;color:var(--ink-soft);margin:0;}
+  .card.win{border-top:4px solid var(--human);}
+  .card.meh{border-top:4px solid var(--gold);}
+  .card.fail{border-top:4px solid var(--ink-soft);}
+  .win .mark{color:var(--human);}
+  .meh .mark{color:var(--gold);}
+  .fail .mark{color:var(--ink-soft);}
+
+  /* glossary */
+  dl{margin:24px 0;}
+  dt{font-weight:700;font-family:"Fraunces",serif;font-size:19px;margin-top:18px;}
+  dd{margin:4px 0 0;color:var(--ink-soft);}
+
+  footer{padding:48px 0 80px;color:var(--ink-soft);font-size:15px;}
+  footer a{color:var(--ai);}
+  footer h2{color:var(--ink);}
+  .src{margin:6px 0;}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Field Notes &nbsp;/&nbsp; StructuralPrint v5.0</p>
+    <h1>Can a computer tell human music from AI music?</h1>
+    <p class="standfirst">StructuralPrint is a research project that tries to catch AI generated songs, not by how they sound, but by how they are <em>built</em>. This is how it works, where it is winning, and where it is still stuck, explained from the ground up.</p>
+    <div class="rule"></div>
+  </header>
+
+  <main>
+
+  <!-- 1 -->
+  <section class="reveal">
+    <span class="secnum">01 / The problem</span>
+    <h2>Machines can write songs now. Can we catch them?</h2>
+    <p class="lead">Tools like Suno and Udio can write and perform a complete, convincing song in about the time it takes to read this sentence. That raises real questions about credit, copyright, and honesty, so people want a reliable way to ask: was this made by a person, or by a machine?</p>
+    <p>Most AI music detectors take a shortcut. They listen for tiny digital fingerprints that the AI's audio engine leaves behind, almost like the faint hum of a specific printer. It works, right up until someone re-records the song with a real band. The moment a human covers the track, those fingerprints vanish, and the detector is fooled.</p>
+    <p>StructuralPrint makes a harder bet. It <strong>refuses to use those fingerprints at all</strong>. It only studies the composition itself: the notes, the chords, and the overall architecture of the piece. The goal is that even if a human band covered an AI song note for note, the machine's underlying skeleton would still give it away.</p>
+    <p class="pull">If the proof of authorship lives in the sound, a cover erases it. If it lives in the composition, a cover keeps it.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="reveal">
+    <span class="secnum">02 / The core trick</span>
+    <h2>Throw away the sound, keep the notes</h2>
+    <p>The first thing StructuralPrint does to any song is strip away almost everything you would notice if you pressed play. The singer's voice, the guitar tone, the drums, the studio polish, all of it goes. What it keeps is a simple count of which of the twelve musical notes (C, C-sharp, D, and so on) are sounding at each moment. This stripped-down version is called a <strong>chromagram</strong>.</p>
+    <p>Think of it as turning a recording back into sheet music. A piano playing a C and a guitar playing a C both just light up the "C" slot. The instrument disappears, and only the music's harmonic content remains. That is exactly why a cover version cannot hide from it.</p>
+    <figure>
+      <svg viewBox="0 0 760 290" role="img" aria-label="A waveform on the left is reduced to twelve note bars on the right.">
+        <text x="30" y="44" font-family="Fraunces,serif" font-size="19" font-weight="600" fill="#221D18">What you hear</text>
+        <text x="30" y="66" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#6A6055">instruments, voice, mixing</text>
+        <rect x="30" y="84" width="280" height="150" rx="12" fill="#F4EEE2" stroke="#DACEBC"/>
+        <path d="M50 159 Q70 110 90 159 T130 159 Q150 95 170 159 T210 159 Q230 120 250 159 T290 159" fill="none" stroke="#C2562F" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M50 159 Q62 140 74 159 T98 159 Q110 132 122 159 T146 159 Q158 145 170 159 T194 159 Q206 138 218 159 T242 159 Q254 148 266 159 T290 159" fill="none" stroke="#C2562F" stroke-width="1.4" opacity="0.5"/>
+
+        <path d="M340 159 L410 159" fill="none" stroke="#221D18" stroke-width="2" marker-end="url(#ar)"/>
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#221D18" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+        <text x="375" y="138" font-family="Spline Sans Mono,monospace" font-size="11" fill="#6A6055" text-anchor="middle">keep</text>
+
+        <text x="440" y="44" font-family="Fraunces,serif" font-size="19" font-weight="600" fill="#221D18">What we keep</text>
+        <text x="440" y="66" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#6A6055">just the 12 notes</text>
+        <rect x="440" y="84" width="290" height="150" rx="12" fill="#F4EEE2" stroke="#DACEBC"/>
+        <!-- 12 bars -->
+        <g font-family="Spline Sans Mono,monospace" font-size="9" fill="#6A6055" text-anchor="middle">
+          <!-- C lit -->
+          <rect x="455" y="120" width="14" height="94" rx="2" fill="#1E8A6E"/><text x="462" y="228">C</text>
+          <rect x="477" y="196" width="14" height="18" rx="2" fill="#C9BCA8"/><text x="484" y="228">C#</text>
+          <rect x="499" y="188" width="14" height="26" rx="2" fill="#C9BCA8"/><text x="506" y="228">D</text>
+          <rect x="521" y="200" width="14" height="14" rx="2" fill="#C9BCA8"/><text x="528" y="228">D#</text>
+          <!-- E lit -->
+          <rect x="543" y="132" width="14" height="82" rx="2" fill="#1E8A6E"/><text x="550" y="228">E</text>
+          <rect x="565" y="194" width="14" height="20" rx="2" fill="#C9BCA8"/><text x="572" y="228">F</text>
+          <rect x="587" y="198" width="14" height="16" rx="2" fill="#C9BCA8"/><text x="594" y="228">F#</text>
+          <!-- G lit -->
+          <rect x="609" y="140" width="14" height="74" rx="2" fill="#1E8A6E"/><text x="616" y="228">G</text>
+          <rect x="631" y="200" width="14" height="14" rx="2" fill="#C9BCA8"/><text x="638" y="228">G#</text>
+          <rect x="653" y="190" width="14" height="24" rx="2" fill="#C9BCA8"/><text x="660" y="228">A</text>
+          <rect x="675" y="202" width="14" height="12" rx="2" fill="#C9BCA8"/><text x="682" y="228">A#</text>
+          <rect x="697" y="196" width="14" height="18" rx="2" fill="#C9BCA8"/><text x="704" y="228">B</text>
+        </g>
+        <text x="585" y="264" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#1E8A6E" text-anchor="middle" font-weight="600">C, E and G are lit: that is a C major chord</text>
+      </svg>
+      <figcaption>The song is reduced to which notes are sounding. Whatever played them no longer matters.</figcaption>
+    </figure>
+    <p>One more step: StructuralPrint lines these note readings up with the song's beat, giving a tidy grid of twelve notes for every beat. That grid is the <strong>harmonic skeleton</strong> of the song, and it is what every later test studies.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="reveal">
+    <span class="secnum">03 / The wall</span>
+    <h2>Version 4 worked, until it met music that does not repeat</h2>
+    <p>The previous version, v4.0, was built on a single clever observation: <span class="human-word">human pop songs repeat themselves</span>. The chorus comes back, almost identical, three or four times. <span class="ai-word">AI music tends to drift</span> and keeps mutating instead of landing on an exact repeat. So v4.0 became a repetition hunter, and it was right about 83 percent of the time.</p>
+    <p>But it had a blind spot, and it was a serious one. Some of the most obviously human music does not repeat at all. A jazz solo, a progressive rock epic, or a classical piece can move forward continuously without ever copy-pasting a section. This is called <strong>through-composed</strong> music. To a detector that equates "human" with "repeats," that music looks exactly like AI drift.</p>
+    <figure>
+      <svg viewBox="0 0 760 300" role="img" aria-label="Three songs shown as timelines. Pop repeats. Jazz and AI do not, so version 4 mislabels jazz as AI.">
+        <!-- headers -->
+        <text x="30" y="34" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#6A6055">Each song shown as a timeline of sections</text>
+
+        <!-- Pop -->
+        <text x="30" y="74" font-family="Fraunces,serif" font-size="17" font-weight="600" fill="#221D18">Pop song</text>
+        <g>
+          <rect x="150" y="58" width="90" height="26" rx="4" fill="#1E8A6E"/><text x="195" y="76" font-family="Spline Sans Mono,monospace" font-size="11" fill="#fff" text-anchor="middle">verse</text>
+          <rect x="244" y="58" width="90" height="26" rx="4" fill="#11604A"/><text x="289" y="76" font-family="Spline Sans Mono,monospace" font-size="11" fill="#fff" text-anchor="middle">CHORUS</text>
+          <rect x="338" y="58" width="90" height="26" rx="4" fill="#1E8A6E"/><text x="383" y="76" font-family="Spline Sans Mono,monospace" font-size="11" fill="#fff" text-anchor="middle">verse</text>
+          <rect x="432" y="58" width="90" height="26" rx="4" fill="#11604A"/><text x="477" y="76" font-family="Spline Sans Mono,monospace" font-size="11" fill="#fff" text-anchor="middle">CHORUS</text>
+        </g>
+        <text x="540" y="76" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#1E8A6E" font-weight="600">repeats &#10003;</text>
+        <text x="620" y="76" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#1E8A6E" font-weight="700">v4: human &#10003;</text>
+
+        <!-- Jazz -->
+        <text x="30" y="150" font-family="Fraunces,serif" font-size="17" font-weight="600" fill="#221D18">Jazz piece</text>
+        <text x="30" y="170" font-family="Hanken Grotesk,sans-serif" font-size="12" fill="#6A6055">(human, through-composed)</text>
+        <g font-family="Spline Sans Mono,monospace" font-size="11" fill="#fff" text-anchor="middle">
+          <rect x="150" y="134" width="72" height="26" rx="4" fill="#7FA99B"/><text x="186" y="152">A</text>
+          <rect x="226" y="134" width="72" height="26" rx="4" fill="#A38BC4"/><text x="262" y="152">B</text>
+          <rect x="302" y="134" width="72" height="26" rx="4" fill="#C99A3F"/><text x="338" y="152">C</text>
+          <rect x="378" y="134" width="72" height="26" rx="4" fill="#5E8FB5"/><text x="414" y="152">D</text>
+          <rect x="454" y="134" width="72" height="26" rx="4" fill="#CA7A5E"/><text x="490" y="152">E</text>
+        </g>
+        <text x="540" y="152" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#6A6055">no repeats</text>
+        <text x="620" y="152" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#C2562F" font-weight="700">v4: AI &#10007;</text>
+        <text x="620" y="170" font-family="Hanken Grotesk,sans-serif" font-size="12" fill="#C2562F" font-weight="700">WRONG</text>
+
+        <!-- AI -->
+        <text x="30" y="232" font-family="Fraunces,serif" font-size="17" font-weight="600" fill="#221D18">AI song</text>
+        <g font-family="Spline Sans Mono,monospace" font-size="11" fill="#fff" text-anchor="middle">
+          <rect x="150" y="216" width="72" height="26" rx="4" fill="#CA7A5E"/><text x="186" y="234">A</text>
+          <rect x="226" y="216" width="72" height="26" rx="4" fill="#B5654A"/><text x="262" y="234">B</text>
+          <rect x="302" y="216" width="72" height="26" rx="4" fill="#D08A55"/><text x="338" y="234">C</text>
+          <rect x="378" y="216" width="72" height="26" rx="4" fill="#A8543A"/><text x="414" y="234">D</text>
+          <rect x="454" y="216" width="72" height="26" rx="4" fill="#C2562F"/><text x="490" y="234">E</text>
+        </g>
+        <text x="540" y="234" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#6A6055">no repeats</text>
+        <text x="620" y="234" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#1E8A6E" font-weight="700">v4: AI &#10003;</text>
+
+        <line x1="150" y1="270" x2="610" y2="270" stroke="#DACEBC"/>
+        <text x="380" y="290" font-family="Hanken Grotesk,sans-serif" font-size="13.5" fill="#221D18" text-anchor="middle">To version 4, the jazz piece and the AI song look identical. That is the blind spot v5 must fix.</text>
+      </svg>
+      <figcaption>Because jazz and AI both lack copy-pasted sections, the repetition hunter cannot tell them apart.</figcaption>
+    </figure>
+    <p>So the mission for v5.0 is clear: find signs of being human that <em>do not depend on repetition</em>.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="reveal">
+    <span class="secnum">04 / The plan</span>
+    <h2>Version 5 adds new "lenses"</h2>
+    <p>A lens is simply one way of looking at the harmonic skeleton. Version 4 had a single lens that asked, "does this repeat?" Version 5 keeps that lens and adds new ones that ask deeper questions a repetition hunter cannot. Every lens reads the same skeleton and contributes its opinion to the final verdict.</p>
+    <figure>
+      <svg viewBox="0 0 760 470" role="img" aria-label="Pipeline from audio to notes to beat skeleton, then three lenses feeding a verdict.">
+        <defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#8C8275" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+        <!-- spine -->
+        <g text-anchor="middle">
+          <rect x="300" y="24" width="160" height="46" rx="9" fill="#F4EEE2" stroke="#DACEBC"/>
+          <text x="380" y="52" font-family="Fraunces,serif" font-size="17" fill="#221D18">audio</text>
+
+          <rect x="280" y="104" width="200" height="56" rx="9" fill="#F4EEE2" stroke="#DACEBC"/>
+          <text x="380" y="128" font-family="Fraunces,serif" font-size="16" fill="#221D18">keep only the notes</text>
+          <text x="380" y="147" font-family="Hanken Grotesk,sans-serif" font-size="12" fill="#6A6055">chromagram</text>
+
+          <rect x="280" y="194" width="200" height="56" rx="9" fill="#F4EEE2" stroke="#DACEBC"/>
+          <text x="380" y="218" font-family="Fraunces,serif" font-size="16" fill="#221D18">harmonic skeleton</text>
+          <text x="380" y="237" font-family="Hanken Grotesk,sans-serif" font-size="12" fill="#6A6055">12 notes per beat</text>
+        </g>
+        <line x1="380" y1="70" x2="380" y2="104" stroke="#8C8275" stroke-width="1.6" marker-end="url(#ar2)"/>
+        <line x1="380" y1="160" x2="380" y2="194" stroke="#8C8275" stroke-width="1.6" marker-end="url(#ar2)"/>
+
+        <!-- fan to lenses -->
+        <line x1="380" y1="250" x2="150" y2="300" stroke="#8C8275" stroke-width="1.6" marker-end="url(#ar2)"/>
+        <line x1="380" y1="250" x2="380" y2="300" stroke="#8C8275" stroke-width="1.6" marker-end="url(#ar2)"/>
+        <line x1="380" y1="250" x2="610" y2="300" stroke="#8C8275" stroke-width="1.6" marker-end="url(#ar2)"/>
+
+        <!-- lenses -->
+        <g text-anchor="middle">
+          <rect x="50" y="304" width="200" height="58" rx="9" fill="#fff" stroke="#1E8A6E" stroke-width="1.5"/>
+          <text x="150" y="328" font-family="Fraunces,serif" font-size="16" fill="#221D18">Repetition</text>
+          <text x="150" y="347" font-family="Hanken Grotesk,sans-serif" font-size="12" fill="#6A6055">from v4</text>
+
+          <rect x="280" y="304" width="200" height="58" rx="9" fill="#fff" stroke="#B5852A" stroke-width="1.5"/>
+          <text x="380" y="328" font-family="Fraunces,serif" font-size="16" fill="#221D18">Surprise arc</text>
+          <text x="380" y="347" font-family="Hanken Grotesk,sans-serif" font-size="12" fill="#6A6055">new in v5</text>
+
+          <rect x="510" y="304" width="200" height="58" rx="9" fill="#fff" stroke="#B5852A" stroke-width="1.5"/>
+          <text x="610" y="328" font-family="Fraunces,serif" font-size="16" fill="#221D18">Harmony path</text>
+          <text x="610" y="347" font-family="Hanken Grotesk,sans-serif" font-size="12" fill="#6A6055">new in v5</text>
+        </g>
+
+        <!-- to verdict -->
+        <line x1="150" y1="362" x2="350" y2="408" stroke="#8C8275" stroke-width="1.6" marker-end="url(#ar2)"/>
+        <line x1="380" y1="362" x2="380" y2="408" stroke="#8C8275" stroke-width="1.6" marker-end="url(#ar2)"/>
+        <line x1="610" y1="362" x2="410" y2="408" stroke="#8C8275" stroke-width="1.6" marker-end="url(#ar2)"/>
+
+        <rect x="290" y="410" width="180" height="50" rx="9" fill="#221D18"/>
+        <text x="380" y="440" font-family="Fraunces,serif" font-size="17" fill="#F4EEE2" text-anchor="middle">verdict</text>
+      </svg>
+      <figcaption>Several lenses study the same skeleton. This document focuses on the two new ones.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 5 -->
+  <section class="reveal">
+    <span class="secnum">05 / The rulebook</span>
+    <h2>How do we know a lens actually works?</h2>
+    <p>This is the most important habit in the whole project, and it is what makes it real science rather than wishful thinking. Before trusting any lens, we measure it. We run it on hundreds of human songs and hundreds of AI songs, then ask: <strong>do the two groups of scores actually separate, or do they blur together?</strong></p>
+    <p>The number that answers this is called <strong>Cohen's d</strong>. You do not need the math. Just picture two crowds of scores. If the human crowd and the AI crowd sit almost on top of each other, the lens cannot tell them apart, and Cohen's d is small. If the two crowds pull clearly apart, the lens is useful, and Cohen's d is large.</p>
+    <figure>
+      <svg viewBox="0 0 760 340" role="img" aria-label="Two overlapping bell curves mean a weak lens. Two separated bell curves mean a strong lens.">
+        <!-- top: weak -->
+        <text x="30" y="40" font-family="Fraunces,serif" font-size="17" font-weight="600" fill="#221D18">Weak lens</text>
+        <text x="30" y="60" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#6A6055">the crowds overlap, so it cannot tell them apart</text>
+        <g transform="translate(0,2)">
+          <line x1="40" y1="150" x2="720" y2="150" stroke="#DACEBC"/>
+          <path d="M210 150 C300 150 300 78 380 78 C460 78 460 150 550 150 Z" fill="#1E8A6E" opacity="0.32"/>
+          <path d="M250 150 C340 150 340 86 420 86 C500 86 500 150 590 150 Z" fill="#C2562F" opacity="0.32"/>
+          <text x="335" y="170" font-family="Spline Sans Mono,monospace" font-size="11" fill="#1E8A6E">human</text>
+          <text x="520" y="170" font-family="Spline Sans Mono,monospace" font-size="11" fill="#C2562F">AI</text>
+          <text x="640" y="120" font-family="Spline Sans Mono,monospace" font-size="13" fill="#6A6055">d &#8776; 0.1</text>
+        </g>
+
+        <!-- bottom: strong -->
+        <text x="30" y="232" font-family="Fraunces,serif" font-size="17" font-weight="600" fill="#221D18">Strong lens</text>
+        <text x="30" y="252" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#6A6055">the crowds pull apart, so it works</text>
+        <g transform="translate(0,2)">
+          <line x1="40" y1="318" x2="720" y2="318" stroke="#DACEBC"/>
+          <path d="M120 318 C190 318 190 264 250 264 C310 264 310 318 380 318 Z" fill="#1E8A6E" opacity="0.42"/>
+          <path d="M400 318 C470 318 470 264 530 264 C590 264 590 318 660 318 Z" fill="#C2562F" opacity="0.42"/>
+          <text x="232" y="300" font-family="Spline Sans Mono,monospace" font-size="11" fill="#0f5c47">human</text>
+          <text x="520" y="300" font-family="Spline Sans Mono,monospace" font-size="11" fill="#9c3f1f">AI</text>
+          <line x1="390" y1="256" x2="390" y2="318" stroke="#B5852A" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <text x="640" y="290" font-family="Spline Sans Mono,monospace" font-size="13" fill="#6A6055">d &#8776; 0.8</text>
+        </g>
+      </svg>
+      <figcaption>Cohen's d measures the gap between the two crowds. Our rule: keep a lens at d of 0.5 or higher, treat anything below about 0.33 as noise.</figcaption>
+    </figure>
+    <div class="callout">
+      <p class="tag">Why this matters</p>
+      <p>This rulebook means good-sounding ideas are allowed to fail, and several already have. That is not a setback. A measured failure tells you where not to waste months of work, which is worth as much as a success.</p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="reveal">
+    <span class="secnum">06 / Lens one</span>
+    <h2>The Surprise Arc</h2>
+    <p>Picture a song as a story. A good story has a shape: a calm setup, rising tension, a twist, and a resolution. This lens measures, moment by moment, how <strong>surprising</strong> each part of the music is compared to what came right before. Plot those surprises across the whole song and you get a curve. The shape of that curve is the arc.</p>
+    <p>The idea was that <span class="human-word">human music shapes its surprise on purpose</span>, holding back to build tension and then releasing it, while <span class="ai-word">AI keeps the same level of surprise the whole way through</span>, because it writes one small step at a time with no sense of the song's destination.</p>
+    <figure>
+      <svg viewBox="0 0 760 250" role="img" aria-label="A human surprise curve rises and falls in an arc. An AI curve stays flat.">
+        <text x="195" y="36" font-family="Fraunces,serif" font-size="17" font-weight="600" fill="#1E8A6E" text-anchor="middle">Human (the hope)</text>
+        <line x1="60" y1="60" x2="60" y2="200" stroke="#DACEBC"/>
+        <line x1="60" y1="200" x2="330" y2="200" stroke="#DACEBC"/>
+        <path d="M70 188 C120 184 134 174 164 150 C200 122 214 70 244 70 C276 70 296 156 322 178" fill="none" stroke="#1E8A6E" stroke-width="3" stroke-linecap="round"/>
+        <text x="195" y="224" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#6A6055" text-anchor="middle">builds tension, then resolves</text>
+
+        <text x="565" y="36" font-family="Fraunces,serif" font-size="17" font-weight="600" fill="#C2562F" text-anchor="middle">AI (the hope)</text>
+        <line x1="430" y1="60" x2="430" y2="200" stroke="#DACEBC"/>
+        <line x1="430" y1="200" x2="700" y2="200" stroke="#DACEBC"/>
+        <path d="M440 132 L460 126 L480 137 L500 129 L520 134 L540 125 L560 137 L580 130 L600 133 L620 127 L640 136 L660 130 L690 133" fill="none" stroke="#C2562F" stroke-width="3" stroke-linecap="round"/>
+        <text x="565" y="224" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#6A6055" text-anchor="middle">surprise stays flat</text>
+      </svg>
+      <figcaption>The hoped-for difference: a shaped arc for humans, a flat line for AI.</figcaption>
+    </figure>
+    <h3>The result: it mostly did not work</h3>
+    <p>We measured it, and the separation was weak. The best version reached a Cohen's d of about 0.36, below our keep bar of 0.5. The arc-shape part, the very heart of the idea, came out flat for both groups.</p>
+    <p>There are two honest reasons. First, the note picture we use is deliberately blurred to make it robust, and that blurring hides the fine detail that surprise depends on. Second, and this matters for every lens, we tested it on pop music, not the jazz and prog and classical it was actually designed to catch. So the idea is shelved for now, but not buried.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="reveal">
+    <span class="secnum">07 / Lens two</span>
+    <h2>The Harmony Path</h2>
+    <p class="lead">This is where v5 found its first real success.</p>
+    <p>Imagine a map where every chord has a home, and chords that sound good together sit close to one another. As a song plays, it moves from chord to chord, tracing a <strong>path</strong> across this map. StructuralPrint builds exactly such a map, called the <strong>Tonnetz</strong>, and follows the song's path through it.</p>
+    <p>The hunch was about the <em>shape</em> of that path. <span class="human-word">Human harmony tends to come home.</span> A composer creates tension by wandering away from a tonal center and resolves it by returning, which traces loops that keep circling back. <span class="ai-word">AI harmony tends to wander</span> like a drifting particle, rarely finding its way back.</p>
+    <figure>
+      <svg viewBox="0 0 760 320" role="img" aria-label="A human harmony path loops back to a home point. An AI path drifts away and never returns.">
+        <text x="195" y="36" font-family="Fraunces,serif" font-size="17" font-weight="600" fill="#1E8A6E" text-anchor="middle">Human: comes home</text>
+        <rect x="40" y="50" width="310" height="230" rx="12" fill="#F4EEE2" stroke="#DACEBC"/>
+        <!-- looping path returning near home -->
+        <path d="M195 165 C150 120 120 150 135 190 C150 230 220 230 235 185 C250 140 175 120 160 160 C148 195 215 205 222 168 C228 138 190 150 195 165"
+              fill="none" stroke="#1E8A6E" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="195" cy="165" r="6" fill="#1E8A6E"/>
+        <text x="195" y="150" font-family="Spline Sans Mono,monospace" font-size="11" fill="#0f5c47" text-anchor="middle">home</text>
+        <text x="195" y="262" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#6A6055" text-anchor="middle">keeps returning to the same region</text>
+
+        <text x="565" y="36" font-family="Fraunces,serif" font-size="17" font-weight="600" fill="#C2562F" text-anchor="middle">AI: wanders off</text>
+        <rect x="410" y="50" width="310" height="230" rx="12" fill="#F4EEE2" stroke="#DACEBC"/>
+        <path d="M450 230 L478 200 L470 168 L500 150 L530 165 L545 132 L580 140 L600 110 L632 120 L655 92 L685 100"
+              fill="none" stroke="#C2562F" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="450" cy="230" r="6" fill="#C2562F"/>
+        <text x="452" y="252" font-family="Spline Sans Mono,monospace" font-size="11" fill="#9c3f1f" text-anchor="middle">start</text>
+        <text x="565" y="272" font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#6A6055" text-anchor="middle">drifts away, never comes back</text>
+      </svg>
+      <figcaption>The key measure, called recurrence, counts how often the path returns near places it has already been.</figcaption>
+    </figure>
+    <h3>The result: our first win, with a twist</h3>
+    <p>The "comes home" measure worked. Human songs returned to familiar harmonic regions far more than AI songs did, with a Cohen's d of about 0.6. That is the first feature in the whole project to clearly clear the keep bar, and it is a genuinely strong gap.</p>
+    <p>The twist is that the fanciest part flopped. We also tried a sophisticated branch of math called <strong>topology</strong> to count loops directly. It found almost nothing, because real harmony returns to a place by piling up in it, not by drawing a clean ring around an empty space, which is the only kind of loop that math can see. The simple measure beat the clever one. That happens more often in research than people admit.</p>
+    <div class="callout">
+      <p class="tag">Where we are right now</p>
+      <p>We are checking one last thing before celebrating: whether this "comes home" signal is genuinely new, or whether it is quietly rediscovering the same repetition that version 4 already detected. If it is new information, it becomes the backbone of v5.</p>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="reveal">
+    <span class="secnum">08 / Scoreboard</span>
+    <h2>Where each idea stands today</h2>
+    <div class="cards">
+      <div class="card win">
+        <span class="mark">&#10003;</span>
+        <h4>Harmony recurrence</h4>
+        <span class="score">Cohen's d &#8776; 0.6</span>
+        <p>Humans return to harmonic home far more than AI. The first clear win.</p>
+      </div>
+      <div class="card meh">
+        <span class="mark">&#126;</span>
+        <h4>Surprise arc</h4>
+        <span class="score">Cohen's d &#8776; 0.36</span>
+        <p>Below the bar. Likely blurred out by our robust note picture. Shelved, not dead.</p>
+      </div>
+      <div class="card fail">
+        <span class="mark">&#10007;</span>
+        <h4>Loop topology</h4>
+        <span class="score">Cohen's d &#8776; 0.05</span>
+        <p>The fancy loop-counting math found nothing. Wrong tool for how music returns.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="reveal">
+    <span class="secnum">09 / Honest status</span>
+    <h2>What is true, what is not yet, what is next</h2>
+    <p><strong>What is true:</strong> we have one promising structural feature that separates human from AI music without relying on repetition, which is exactly the kind of clue v5 set out to find.</p>
+    <p><strong>What is not yet true:</strong> we have only tested on pop music, not the through-composed jazz, prog, and classical that is the real reason v5 exists. Until we run that test, we do not actually know whether v5 fixes the original blind spot. And the headline goal, proving the detector still works after a song is re-recorded or covered, is designed but not yet built.</p>
+    <p><strong>What is next:</strong> gather a set of through-composed human songs and rerun the measurements on the music that matters most, then build the cover-song test that is the project's true finish line.</p>
+    <p class="pull">A promising clue is not a finished detector. The honest distance between the two is exactly what this research is for.</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="reveal">
+    <span class="secnum">10 / Glossary</span>
+    <h2>Words worth knowing</h2>
+    <dl>
+      <dt>Chromagram</dt>
+      <dd>The song reduced to which of the 12 notes are sounding, ignoring the instruments and voices entirely.</dd>
+      <dt>Harmonic skeleton</dt>
+      <dd>The chromagram lined up to the beat, giving 12 note readings for every beat of the song.</dd>
+      <dt>Through-composed</dt>
+      <dd>Music that keeps moving forward without copy-pasting sections. Common in jazz, prog rock, and classical.</dd>
+      <dt>Cohen's d</dt>
+      <dd>A number for how far apart two groups of scores sit. Bigger means the two groups separate more cleanly.</dd>
+      <dt>Tonnetz</dt>
+      <dd>A map of harmony where chords that sound good together sit close, so a song becomes a path across it.</dd>
+      <dt>Recurrence</dt>
+      <dd>How often the song's harmony path returns near places it has already visited. The "comes home" measure.</dd>
+      <dt>Topology</dt>
+      <dd>A branch of math that studies shape, here used to look for loops in the harmony path. It did not pan out.</dd>
+    </dl>
+  </section>
+
+  </main>
+
+  <footer>
+    <h2 style="font-family:'Fraunces',serif;font-weight:600;font-size:24px;">Further reading</h2>
+    <p class="src">Harte, Sandler &amp; Gasser (2006), <em>Detecting Harmonic Change in Musical Audio</em> (the Tonnetz map).</p>
+    <p class="src">Foote (1999), <em>Visualizing Music and Audio using Self-Similarity</em> (the repetition idea behind v4).</p>
+    <p class="src">Tymoczko (2011), <em>A Geometry of Music</em> (why harmony can be drawn as a space).</p>
+    <p class="src">Pearce, the IDyOM model, and Abdallah &amp; Plumbley (2009) on musical expectation and surprise.</p>
+    <p class="src">Rahman et al. (2025), <em>SONICS</em>, the long-song dataset used here.</p>
+    <p style="margin-top:24px;font-style:italic;">StructuralPrint v5.0 field notes. A research project on detecting AI-generated music by composition rather than production. Status as of this writing: one promising lens, several honest dead ends, and the decisive tests still ahead.</p>
+  </footer>
+
+</div>
+
+<script>
+  // Gentle scroll reveal. Disabled automatically if the reader prefers reduced motion.
+  (function(){
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var items = document.querySelectorAll('.reveal');
+    if(reduce || !('IntersectionObserver' in window)){
+      items.forEach(function(el){el.classList.add('in');});
+      return;
+    }
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target); }
+      });
+    }, {threshold:0.12});
+    items.forEach(function(el){obs.observe(el);});
+  })();
+</script>
+</body>
+</html>

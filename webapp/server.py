@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.dirname(HERE)
-STEM_SRC = os.path.join(PROJ, "stem_features_v2.py")
+STEM_SRC = os.path.join(PROJ, "src", "stem_features_v2.py")
 MODEL = os.path.join(HERE, "model", "structuralprint.joblib")
 UPLOADS = os.path.join(HERE, "uploads")
 os.makedirs(UPLOADS, exist_ok=True)

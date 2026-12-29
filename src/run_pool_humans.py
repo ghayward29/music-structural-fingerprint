@@ -6,7 +6,7 @@ import numpy as np
 import multiprocessing as mp
 
 PROJ     = "/Users/griffinhayward/Library/Mobile Documents/com~apple~CloudDocs/Knowledge/Work/Claude Projects/Structural Print"
-STEM_SRC = PROJ + "/stem_features_v2.py"
+STEM_SRC = PROJ + "/src/stem_features_v2.py"
 POOL_DIR = "/Users/griffinhayward/echoes_data/human_fma_pool"
 OUT      = "/Users/griffinhayward/echoes_data/echoes_pool_humans.npz"
 CKPT     = OUT + ".partial.npz"

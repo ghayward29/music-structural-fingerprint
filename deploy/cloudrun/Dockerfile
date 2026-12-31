@@ -20,9 +20,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 # CPU-only Torch first, from the CPU wheel index, so the image carries no CUDA.
-# 2.1.2 is within Demucs 4.0.1's supported torchaudio range.
+# 2.9.1 is the latest matched torch/torchaudio CPU pair on the index and supports
+# numpy 2.x (required by the model bundle); satisfies Demucs 4.1.0's torch range.
 RUN pip install --index-url https://download.pytorch.org/whl/cpu \
-        torch==2.1.2 torchaudio==2.1.2
+        torch==2.9.1 torchaudio==2.9.1
 
 COPY requirements.txt .
 RUN pip install -r requirements.txt

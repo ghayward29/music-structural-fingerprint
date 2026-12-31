@@ -22,10 +22,11 @@
 <header class="section first hero">
   <div class="wrap narrow">
     <p class="eyebrow">Benchmark &middot; adversarial robustness</p>
-    <h1>Can it survive the edits that beat everything else?</h1>
-    <p class="lead">A detector is only as good as its worst day. So I put StructuralPrint head-to-head against the
-      current open state-of-the-art neural detector, a popular free consumer tool, and the two audio watermarks the
-      industry actually relies on &mdash; then attacked the AI tracks with nine real-world edits to see what still holds.</p>
+    <h1>How it holds up when the audio is edited</h1>
+    <p class="lead">A detector's accuracy on clean, familiar files doesn't tell you much; what matters is what happens
+      when someone edits the audio to hide it. So I ran StructuralPrint against the open state-of-the-art neural detector,
+      a free consumer tool, and the two audio watermarks the industry relies on, then put the AI tracks through nine
+      real-world edits to see what still held.</p>
   </div>
 </header>
 
@@ -33,7 +34,7 @@
 <section class="section">
   <div class="wrap narrow">
     <p class="eyebrow">The test</p>
-    <h2>One track set, four kinds of detector</h2>
+    <h2>The comparison setup</h2>
     <p>I scored a single set of audio through every detector, so the comparison is apples to apples: <strong>12 AI
       tracks</strong> (eight from Google&rsquo;s Lyria, plus Suno, Udio, MusicGen and Stable Audio), <strong>12 human
       tracks</strong> from the Free Music Archive, and <strong>36 attacked versions</strong> &mdash; four Lyria songs put
@@ -51,8 +52,8 @@
 <!-- HEADLINE -->
 <section class="section">
   <div class="wrap narrow">
-    <p class="eyebrow">The headline</p>
-    <h2>Composition survives. Artifacts and watermarks wash off.</h2>
+    <p class="eyebrow">Headline result</p>
+    <h2>What survived the nine edits</h2>
     <p>The nine edits include the three &mdash; speed-up, pitch-shift, slow&#8201;+&#8201;reverb &mdash; that completely
       remove the AudioSeal watermark. StructuralPrint barely notices them.</p>
     <div class="duo">
@@ -65,12 +66,12 @@
 <!-- FAIR COMPARISON -->
 <section class="section">
   <div class="wrap narrow">
-    <p class="eyebrow">The fairest comparison</p>
-    <h2>Neither of us trained on Lyria</h2>
+    <p class="eyebrow">Out-of-distribution test</p>
+    <h2>A generator neither model was trained on</h2>
     <p>Google&rsquo;s Lyria is in <em>no one&rsquo;s</em> training set here, so it&rsquo;s a clean out-of-distribution
       test for both detectors. SONICS is genuinely state-of-the-art on the generators it learned (Suno, Udio) &mdash;
-      but point it at a generator it has never heard and it defaults to &ldquo;human.&rdquo; That is the exact failure
-      mode that killed my own earlier whole-song CNN. StructuralPrint, trained leave-one-generator-out on
+      but point it at a generator it has never heard and it defaults to &ldquo;human.&rdquo; It's the same failure
+      mode my own earlier whole-song CNN had. StructuralPrint, trained leave-one-generator-out on
       <em>structure</em>, keeps seven of eight.</p>
     <div class="duo">
       <div class="d"><div class="n good">7&#8202;/&#8202;8</div><div class="l">StructuralPrint on clean Lyria tracks</div></div>
@@ -83,7 +84,7 @@
 <section class="section">
   <div class="wrap">
     <p class="eyebrow">The scorecard</p>
-    <h2>Every detector, every metric</h2>
+    <h2>The full scorecard</h2>
     <div class="scroll">
     <table class="ctable">
       <thead><tr>
@@ -146,7 +147,7 @@
 <section class="section">
   <div class="wrap">
     <p class="eyebrow">The provenance baseline</p>
-    <h2>Why structure beats a watermark you can wash off</h2>
+    <h2>Structure versus watermarks</h2>
     <p class="narrow">The industry&rsquo;s real answer to &ldquo;is this AI?&rdquo; is watermarking. In an earlier
       study I ran these same edits against the two leading audio watermarks. The pattern is the whole argument for a
       structural layer:</p>
@@ -175,9 +176,9 @@
 <!-- COMPLEMENTARY -->
 <section class="section">
   <div class="wrap narrow">
-    <p class="eyebrow">The honest part</p>
-    <h2>Everyone has a blind spot &mdash; they just differ</h2>
-    <p>No single signal wins outright, and that&rsquo;s the real finding. The three detectors fail in
+    <p class="eyebrow">Complementary failures</p>
+    <h2>Each detector fails somewhere different</h2>
+    <p>No single signal wins outright. The three detectors fail in
       <em>different</em> places:</p>
     <ul class="clean">
       <li><b>StructuralPrint</b> wobbles on stem-splitting (it perturbs the very features it reads) and keeps a
@@ -195,8 +196,8 @@
 <!-- CAVEATS -->
 <section class="section">
   <div class="wrap narrow">
-    <p class="eyebrow">Read the fine print</p>
-    <h2>What this benchmark does &mdash; and doesn&rsquo;t &mdash; show</h2>
+    <p class="eyebrow">Caveats</p>
+    <h2>What this benchmark can't tell you</h2>
     <ul class="clean">
       <li><b>Small samples.</b> 12 + 12 clean and 36 attacked tracks show behaviour, not precise accuracy rates.</li>
       <li><b>SONICS was tested out-of-distribution.</b> It is state-of-the-art on its own generators; this measures

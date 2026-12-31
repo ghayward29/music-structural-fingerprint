@@ -22,11 +22,10 @@
 <header class="section first hero">
   <div class="wrap narrow">
     <p class="eyebrow">Methods &amp; story</p>
-    <h1>AI text gives itself away. Why not AI music?</h1>
-    <p class="lead">AI writing detectors look for the fingerprints of statistical generation — not how the words
-      <em>sound</em>, but how they're built. Today's AI <em>music</em> detectors mostly do the opposite, and it
-      costs them. This is the case for reading composition instead of audio, the three versions it took me to get
-      there, and the honest numbers.</p>
+    <h1>Why I detect AI music by its composition</h1>
+    <p class="lead">AI writing detectors work by looking at how a text is built, and they hold up reasonably well.
+      Today's AI <em>music</em> detectors mostly read the audio instead of the composition, and it costs them. This
+      page is the case for doing it the other way — and the honest numbers behind it.</p>
   </div>
 </header>
 
@@ -34,7 +33,7 @@
 <section class="section">
   <div class="wrap narrow">
     <p class="eyebrow">The premise</p>
-    <h2>Catch it the way we catch AI writing</h2>
+    <h2>What AI-text detection gets right</h2>
     <p>AI-generated text gives itself away — not in how it looks, but in how it's built. The giveaway em-dashes and
       the overused “delve,” yes, but also the structure: sentences of oddly uniform length where humans mix punchy
       with rambling, mechanical signposts like “furthermore” and “in conclusion,” the reflexive rule of three. Frontier
@@ -56,7 +55,7 @@
 <section class="section">
   <div class="wrap narrow">
     <p class="eyebrow">Who can actually hear it</p>
-    <h2>The average listener is listening to the wrong thing</h2>
+    <h2>Who can actually tell AI from human</h2>
     <p>Here's the catch worth being precise about: <em>who</em> can tell AI from human? As a native English speaker,
       I'd be hopeless telling AI-written Russian from human Russian — unless the AI text always showed up in some
       tell-tale font, in which case I'd ace it, and be helpless again the second that font was normalized. The “font”
@@ -78,7 +77,7 @@
 <section class="section">
   <div class="wrap narrow">
     <p class="eyebrow">The road here</p>
-    <h2>Three versions, one idea</h2>
+    <h2>How the method evolved</h2>
 
     <div class="tl">
       <div class="ev">
@@ -139,8 +138,8 @@
 <!-- WHERE MUSIC AND WRITING DIVERGE -->
 <section class="section">
   <div class="wrap narrow">
-    <p class="eyebrow">The crux</p>
-    <h2>Why this won't fail the way text detectors did</h2>
+    <p class="eyebrow">The objection</p>
+    <h2>Whether musicians can evade it</h2>
     <p>Fair objection: if we hunt structural idiosyncrasies instead of audio artifacts — the same move text detectors
       made — won't musicians evade it as easily as students now evade Turnitin? I don't think so, and the reason is a
       real difference between the two crafts. I write essays and I compose seven-minute pieces, and that experience
@@ -205,8 +204,8 @@
     </figure>
 
     <p>To evade a detector that reads compositional logic, then, you'd have to change the character of the song — which
-      means <em>composing</em>, not editing. That's real creative work, not a mechanical find-and-replace. It's a
-      hypothesis, not a trophy: the clean head-to-head on live human re-performance is still on my list (see the
+      means <em>composing</em>, not editing — real creative work, not a mechanical find-and-replace. This is still
+      a hypothesis, though: the clean head-to-head on live human re-performance is on my list (see the
       guardrails below). But it's why I think structural detection has a shot in music that it never had in text.</p>
   </div>
 </section>
@@ -215,7 +214,7 @@
 <section class="section">
   <div class="wrap">
     <p class="eyebrow">The representation</p>
-    <h2>Why 52 features — and why none got cut</h2>
+    <h2>The 52 features</h2>
     <p class="lead narrow">After separating a track into <strong>six stems</strong> — drums, bass, vocals, guitar,
       piano, and an “other” catch-all — I compute eight time-behaviour measurements on each, plus four that describe
       the ensemble. Six × eight, plus four, is 52.</p>
@@ -340,8 +339,8 @@
 <!-- NUMBERS -->
 <section class="section">
   <div class="wrap">
-    <p class="eyebrow">The honest scorecard</p>
-    <h2>Every number, in context</h2>
+    <p class="eyebrow">The scorecard</p>
+    <h2>The numbers</h2>
     <div class="kpis">
       <div class="kpi"><div class="big">0.48</div><div class="lab">old CNN · unseen generator</div></div>
       <div class="kpi"><div class="big">0.96</div><div class="lab">per-stem · in-mixture</div></div>
@@ -359,7 +358,7 @@
 <section class="section">
   <div class="wrap narrow">
     <p class="eyebrow">What's next</p>
-    <h2>Sharper stems, harder cases</h2>
+    <h2>Where this goes next</h2>
     <p>Everything here rides on stem quality, so the obvious lever was a better separator. I A/B'd Meta's 12-stem
       <strong>DeFormer</strong> against Demucs head-to-head: cleaner parts, but no cross-generator payoff — mean AUC
       moved <span class="stat">−0.013</span> and the generalization gap didn't narrow. So production stays on Demucs

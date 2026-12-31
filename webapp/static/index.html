@@ -23,7 +23,7 @@
 <header class="section first hero">
   <div class="wrap">
     <p class="eyebrow">AI-music detection · <span class="free">free</span></p>
-    <h1>Catch the AI music<br/>everything else misses.</h1>
+    <h1>An AI-music detector that reads<br/>a song's composition.</h1>
     <p class="lead">StructuralPrint reads a song's <em>composition</em> — how its instruments are arranged over
       time — instead of audio fingerprints or watermarks. So it catches generators it has never seen, and holds
       its verdict through the edits that wash watermarks off and fool spectral detectors.</p>
@@ -98,7 +98,7 @@
 <section class="section" id="demo">
   <div class="wrap">
     <p class="eyebrow">See it in action</p>
-    <h2>The same song, with the watermark washed off</h2>
+    <h2>The same track, before and after one edit</h2>
     <p class="lead">Here is one Google Lyria track — from a generator that didn't exist when the model was trained —
       before and after a 10% speed-up. That single edit <em>completely erases</em> the industry's AudioSeal
       watermark. StructuralPrint barely moves.</p>
@@ -128,7 +128,7 @@
 <section class="section" id="how">
   <div class="wrap">
     <p class="eyebrow">How it works</p>
-    <h2>It reads the arrangement, not the audio</h2>
+    <h2>What the model actually measures</h2>
     <p class="lead">Most detectors hunt for artifacts — subtle noise a specific generator leaves in the waveform.
       Those clues vanish the moment a new model appears. StructuralPrint asks a sturdier question:
       is this song <em>composed</em> like something a human made?</p>
@@ -165,7 +165,7 @@
 <section class="section" id="research">
   <div class="wrap">
     <p class="eyebrow">The evidence</p>
-    <h2>The real test: generators it has never seen</h2>
+    <h2>Generators it was never trained on</h2>
     <p class="lead">Scoring well on familiar models is easy. The honest test is a brand-new generator. So the model is
       evaluated <em>leave-one-generator-out</em>: trained on 11 AI generators, tested on a 12th it never saw — repeated for all twelve.</p>
 
@@ -202,7 +202,7 @@
 <section class="section" id="platforms">
   <div class="wrap">
     <p class="eyebrow">For platforms</p>
-    <h2>A provenance layer that works without a watermark</h2>
+    <h2>Detection that needs no watermark</h2>
     <p class="lead">Most AI music carries no watermark — and the ones that do can be stripped with a tempo change.
       StructuralPrint reads the music itself, so it keeps working on uploads from generators that don't cooperate
       and files that have been re-encoded or edited. It's built to sit in an ingestion or moderation pipeline —

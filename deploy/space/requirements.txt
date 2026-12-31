@@ -1,0 +1,12 @@
+# Slim runtime deps for the web app (NOT the full project requirements.txt).
+# torch + torchaudio are installed from the CPU index in the Dockerfile.
+numpy==1.26.4
+scipy==1.13.1
+scikit-learn==1.6.1        # matches/loads the trained model bundle
+librosa==0.10.2.post1
+soundfile==0.12.1
+joblib==1.4.2
+demucs==4.0.1
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-multipart==0.0.9

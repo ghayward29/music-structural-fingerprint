@@ -22,25 +22,54 @@
 <header class="section first hero">
   <div class="wrap narrow">
     <p class="eyebrow">Methods &amp; story</p>
-    <h1>How I taught a model to hear the difference</h1>
-    <p class="lead">StructuralPrint didn't arrive fully formed. It's the third major rethink of one idea —
-      that AI-generated music gives itself away not in its <em>sound</em> but in its <em>structure</em>. Here's the
-      road to the current version: what I tried, the dead end that reshaped it, and how it's built.</p>
+    <h1>Why I detect AI music by its composition</h1>
+    <p class="lead">AI writing detectors work by looking at how a text is built, and they hold up reasonably well.
+      Today's AI <em>music</em> detectors mostly read the audio instead of the composition, and it costs them. This
+      page is the case for doing it the other way — and the honest numbers behind it.</p>
   </div>
 </header>
 
-<!-- THE IDEA -->
+<!-- THE TEXT ANALOGY -->
 <section class="section">
   <div class="wrap narrow">
     <p class="eyebrow">The premise</p>
-    <h2>Fingerprints break. Composition is harder to fake.</h2>
-    <p>Most AI-audio detectors learn the <em>artifacts</em> of a specific generator — spectral quirks, codec
-      residue, a particular hiss. They score beautifully on the model they were trained on and fall apart on the next
-      one. New generators ship monthly, so an artifact detector is always one release behind.</p>
-    <p>My bet was different: that AI music is distinguishable by <strong>how it is put together</strong> — the way
-      instruments enter and leave, how repetitive each part is, how the arrangement breathes. A convincing timbre is
-      easy; a convincingly <em>human</em> arrangement is hard. If that's true, a structural detector should survive
-      generators it has never heard. The whole project is a test of that bet.</p>
+    <h2>What AI-text detection gets right</h2>
+    <p>AI-generated text gives itself away — not in how it looks, but in how it's built. The giveaway em-dashes and
+      the overused “delve,” yes, but also the structure: sentences of oddly uniform length where humans mix punchy
+      with rambling, mechanical signposts like “furthermore” and “in conclusion,” the reflexive rule of three. Frontier
+      labs can't simply patch these out, because they aren't bugs. They're what statistical generation looks like when
+      it meets human intention — a trail of breadcrumbs that careful readers have gotten very good at spotting.</p>
+    <p>AI music detection mostly hasn't learned that lesson. The dominant tools read <em>audio</em> — spectral
+      artifacts, synthesis residue, watermarks — all of which vanish the moment a song is re-encoded, pitch-shifted, or
+      covered by a live band. An untrained musician could generate a track on Suno, have a band re-perform it, and no
+      detector on the market would blink. It's like catching AI essays by the font ChatGPT renders them in: trivially
+      beaten by anyone who retypes the page.</p>
+    <p>My bet is that music has text-style breadcrumbs too — and that they live at the level of <strong>notes and
+      compositional structure, not decibels or hertz</strong>. A convincing timbre is easy to fake; a convincingly
+      <em>human</em> arrangement is hard. If that's right, a detector that reads structure should survive generators it
+      has never heard, and edits that erase every audio tell. The whole project is a test of that bet.</p>
+  </div>
+</section>
+
+<!-- WHO CAN HEAR IT -->
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow">Who can actually hear it</p>
+    <h2>Who can actually tell AI from human</h2>
+    <p>Here's the catch worth being precise about: <em>who</em> can tell AI from human? As a native English speaker,
+      I'd be hopeless telling AI-written Russian from human Russian — unless the AI text always showed up in some
+      tell-tale font, in which case I'd ace it, and be helpless again the second that font was normalized. The “font”
+      is exactly what most people use to flag AI music: uncanny vocals, synthetic timbre, a lyric that doesn't land.
+      Real cues — right up until a human band re-performs the song, and they evaporate.</p>
+    <p>The research lines up. When lay listeners label songs AI or human, they lean on vocals and lyrics.<sup><a
+      href="https://arxiv.org/html/2509.25601v1">1</a></sup> But when trained ears judge identical, neutrally-rendered
+      instrument playback — stripped of production and timbre, so only the composition is left — they cite something
+      that <em>survives</em> re-performance: structural repetition, melodies that resolve imperfectly, and whether the
+      instrumentation hangs together as a single coherent idea.<sup><a href="https://arxiv.org/pdf/2407.21615">2</a></sup>
+      Musical training and prior exposure to AI music both predict who gets it right. The durable signal is the one the
+      trained ear uses — so that's the signal I went after.</p>
+    <p class="refs">1 — Lay-listener cues: <a href="https://arxiv.org/html/2509.25601v1">arxiv.org/abs/2509.25601</a>.
+      &nbsp; 2 — Trained-ear / neutral-playback study: <a href="https://arxiv.org/pdf/2407.21615">arxiv.org/abs/2407.21615</a>.</p>
   </div>
 </section>
 
@@ -48,17 +77,22 @@
 <section class="section">
   <div class="wrap narrow">
     <p class="eyebrow">The road here</p>
-    <h2>Three versions, one idea</h2>
+    <h2>How the method evolved</h2>
 
     <div class="tl">
       <div class="ev">
         <div class="ver">v1 – v3 · symbolic &amp; compositional</div>
-        <div class="h">Counting notes</div>
-        <div class="d">The first versions transcribed music to symbolic form and measured composition directly:
-          28 note-level features (interval and rhythm statistics), later distilled to compact sets of macro and
-          audio-domain scalars — chroma self-similarity, chord compressibility, timing regularity. The intuition was
-          right, but as plain tabular numbers these features barely separated the classes
-          (<span class="stat">≈ 0.67 AUC</span>). The signal was there; the representation was too blunt.</div>
+        <div class="h">Turning a song back into a score</div>
+        <div class="d">A computer doesn't hear an MP3 as melody and harmony — it's a wall of sound. So first I pulled
+          each song apart with Demucs, transcribed the pitched parts to MIDI with Spotify's Basic Pitch, and rebuilt a
+          readable score with music21. Then I measured interval statistics straight from classical theory — average
+          melodic leap, the balance of stepwise motion against skips and leaps, and so on. A logistic regression on
+          those note-level features landed at almost exactly <span class="stat">50/50</span>. That wasn't a failure —
+          it was the finding: generators like Suno and Udio are built to predict the next most likely note, so they
+          <em>nail</em> the local question “what comes next?”. Adding macro-level scalars (chroma self-similarity, chord
+          compressibility, timing regularity) nudged it to <span class="stat">≈ 0.67 AUC</span> — the signal was real,
+          but as plain tabular numbers it was still too blunt. The giveaway wasn't in the notes. It was in how they're
+          arranged.</div>
       </div>
 
       <div class="ev">
@@ -101,11 +135,86 @@
   </div>
 </section>
 
+<!-- WHERE MUSIC AND WRITING DIVERGE -->
+<section class="section">
+  <div class="wrap narrow">
+    <p class="eyebrow">The objection</p>
+    <h2>Whether musicians can evade it</h2>
+    <p>Fair objection: if we hunt structural idiosyncrasies instead of audio artifacts — the same move text detectors
+      made — won't musicians evade it as easily as students now evade Turnitin? I don't think so, and the reason is a
+      real difference between the two crafts. I write essays and I compose seven-minute pieces, and that experience
+      taught me one thing: <strong>measure-level changes ripple far harder than sentence-level ones.</strong></p>
+    <p>Swap one AI-flavored sentence for a human-sounding one and the sentences around it don't care — they still make
+      sense. But the musical analog, changing a sequence of chords, usually forces reharmonization or a new melody: an
+      inflection point the rest of the piece has to re-route around. You can't quietly launder a composition the way you
+      can launder a paragraph.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 760 450" xmlns="http://www.w3.org/2000/svg" role="img"
+        aria-label="A text edit stays local; one chord change forces the rest of the music to re-route.">
+        <!-- ===== TEXT ===== -->
+        <text x="2" y="24" font-family="ui-monospace,Menlo,monospace" font-size="12" letter-spacing="2" fill="#6c675e">TEXT</text>
+        <text x="2" y="50" font-family="Helvetica Neue,Arial,sans-serif" font-size="14.5" fill="#35322b">Edit one sentence — the ones around it don't change.</text>
+        <!-- connectors -->
+        <g stroke="#cac4b7" stroke-width="1.5">
+          <line x1="128" y1="92" x2="142" y2="92"/>
+          <line x1="260" y1="92" x2="274" y2="92"/>
+          <line x1="392" y1="92" x2="406" y2="92"/>
+          <line x1="524" y1="92" x2="538" y2="92"/>
+        </g>
+        <!-- boxes -->
+        <g>
+          <rect x="10"  y="72" width="118" height="40" rx="5" fill="#faf9f5" stroke="#cac4b7" stroke-width="1.5"/>
+          <rect x="142" y="72" width="118" height="40" rx="5" fill="#f0ddd4" stroke="#b0492e" stroke-width="2"/>
+          <rect x="274" y="72" width="118" height="40" rx="5" fill="#faf9f5" stroke="#cac4b7" stroke-width="1.5"/>
+          <rect x="406" y="72" width="118" height="40" rx="5" fill="#faf9f5" stroke="#cac4b7" stroke-width="1.5"/>
+          <rect x="538" y="72" width="118" height="40" rx="5" fill="#faf9f5" stroke="#cac4b7" stroke-width="1.5"/>
+          <text x="201" y="97" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#b0492e" letter-spacing="1">edit</text>
+        </g>
+
+        <!-- ===== MUSIC ===== -->
+        <text x="2" y="192" font-family="ui-monospace,Menlo,monospace" font-size="12" letter-spacing="2" fill="#6c675e">MUSIC</text>
+        <!-- legend -->
+        <g font-family="Helvetica Neue,Arial,sans-serif" font-size="12" fill="#6c675e">
+          <line x1="470" y1="178" x2="500" y2="178" stroke="#35322b" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="506" y="182">original, unchanged</text>
+          <line x1="470" y1="198" x2="500" y2="198" stroke="#b0492e" stroke-width="2.5"/>
+          <text x="506" y="202">forced to re-route</text>
+        </g>
+        <!-- inflection line -->
+        <line x1="378" y1="236" x2="378" y2="420" stroke="#938d82" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="378" y="228" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#6c675e">inflection point</text>
+        <!-- chord labels before the inflection -->
+        <g font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#6c675e">
+          <text x="70"  y="262" text-anchor="middle">I</text>
+          <text x="155" y="262" text-anchor="middle">V</text>
+          <text x="245" y="262" text-anchor="middle">vi</text>
+          <text x="330" y="262" text-anchor="middle">IV</text>
+        </g>
+        <!-- pre-inflection path (shared) -->
+        <polyline points="30,360 110,300 200,350 290,300 378,345" fill="none" stroke="#1a1915" stroke-width="2.5"/>
+        <!-- original continues (dashed) -->
+        <polyline points="378,345 460,312 548,332 636,308 724,322" fill="none" stroke="#35322b" stroke-width="2" stroke-dasharray="5 4"/>
+        <!-- re-routed (clay) -->
+        <polyline points="378,345 460,392 548,372 636,404 724,388" fill="none" stroke="#b0492e" stroke-width="2.5"/>
+        <!-- fork dot -->
+        <circle cx="378" cy="345" r="4.5" fill="#1a1915"/>
+      </svg>
+      <figcaption class="cap">Text edits stay local. One chord change forces the rest to reharmonize.</figcaption>
+    </figure>
+
+    <p>To evade a detector that reads compositional logic, then, you'd have to change the character of the song — which
+      means <em>composing</em>, not editing — real creative work, not a mechanical find-and-replace. This is still
+      a hypothesis, though: the clean head-to-head on live human re-performance is on my list (see the
+      guardrails below). But it's why I think structural detection has a shot in music that it never had in text.</p>
+  </div>
+</section>
+
 <!-- THE 52 -->
 <section class="section">
   <div class="wrap">
     <p class="eyebrow">The representation</p>
-    <h2>Why 52 features — and why none got cut</h2>
+    <h2>The 52 features</h2>
     <p class="lead narrow">After separating a track into <strong>six stems</strong> — drums, bass, vocals, guitar,
       piano, and an “other” catch-all — I compute eight time-behaviour measurements on each, plus four that describe
       the ensemble. Six × eight, plus four, is 52.</p>
@@ -161,7 +270,47 @@
         that never saw it — no single lucky split.</li>
       <li><b>A stated blind spot.</b> MusicGen (instrumental, loosely structured) reads as human on these traits.
         I report it rather than bury it.</li>
+      <li><b>The open test I still owe it.</b> Robustness numbers today cover digital edits — pitch, tempo, reverb,
+        re-encoding (92% survive). Live human <em>re-performance</em> is the thesis this whole page rests on, and the
+        proper head-to-head benchmark for it is the next evaluation, not a result I'm claiming yet.</li>
     </ul>
+  </div>
+</section>
+
+<!-- WHY IT MATTERS: THREE CAMPS -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Why it matters</p>
+    <h2>Three ways to catch AI music</h2>
+    <p class="lead narrow">The field today splits into two camps. I'm proposing a third.</p>
+
+    <div class="three">
+      <div class="panel">
+        <h3>1 · Audio fingerprints</h3>
+        <p>Classify a finished file by the synthesis artifacts current generators leave behind. IRCAM Amplify's detector
+          flags Suno, Udio, Riffusion and ElevenLabs at ~99%; Deezer, reading spectral and phase artifacts at upload,
+          tagged more than 13 million tracks in 2025. Great at filtering slop at scale — but a pitch shift, a little
+          white noise, or a human cover walks right past it.</p>
+      </div>
+      <div class="panel">
+        <h3>2 · Attribution</h3>
+        <p>Identify the human work <em>inside</em> an output. Sony is developing neural fingerprinting plus
+          training-data attribution — unlearning techniques that estimate which copyrighted recordings most shaped a
+          track. Powerful for the three major labels, who can reach a generator's weights and training data. It needs
+          access almost no one else has.</p>
+      </div>
+      <div class="panel">
+        <h3>3 · Compositional logic</h3>
+        <p><strong>This project.</strong> Read the arrangement itself — no watermark, no model access, no cooperation
+          from the generator. It survives re-encoding and edits, works on files that are already in the wild, and runs
+          for free. The breadcrumbs are in the composition, not the hertz.</p>
+      </div>
+    </div>
+
+    <p class="muted narrow" style="margin-top:24px;font-size:15.5px">The two existing camps are built for incumbents —
+      one for platforms filtering slop, one for the labels that can see inside the models. Neither is built for the
+      independent musician, the listener, or the small platform who just wants to know, from the file alone, whether a
+      song was composed by a person. That's the gap this fills.</p>
   </div>
 </section>
 
@@ -177,10 +326,10 @@
     <div class="spec">
       <div class="r"><div class="k">Language</div><div class="v">Python 3.11</div></div>
       <div class="r"><div class="k">Stem separation</div><div class="v"><code>Demucs</code> (<code>htdemucs_6s</code>) on <code>PyTorch</code> / <code>torchaudio</code></div></div>
-      <div class="r"><div class="k">Audio &amp; features</div><div class="v"><code>librosa</code>, <code>numpy</code>, <code>scipy</code>, <code>soundfile</code></div></div>
+      <div class="r"><div class="k">Audio &amp; features</div><div class="v"><code>librosa</code>, <code>numpy</code>, <code>scipy</code>, <code>soundfile</code>; earlier symbolic work used <code>Basic Pitch</code> + <code>music21</code></div></div>
       <div class="r"><div class="k">Modeling</div><div class="v"><code>scikit-learn</code> — logistic regression &amp; histogram gradient boosting, probability calibration, stratified CV; <code>joblib</code> for persistence</div></div>
       <div class="r"><div class="k">Earlier CNN (v4–v5)</div><div class="v"><code>PyTorch</code> + <code>torchvision</code> — ResNet-18 transfer learning on self-similarity images</div></div>
-      <div class="r"><div class="k">This web app</div><div class="v"><code>FastAPI</code> + <code>Uvicorn</code>, vanilla HTML / CSS / JS — runs entirely on-device</div></div>
+      <div class="r"><div class="k">This web app</div><div class="v"><code>FastAPI</code> + <code>Uvicorn</code>, vanilla HTML / CSS / JS</div></div>
       <div class="r"><div class="k">Compute</div><div class="v">Google Colab (T4) for corpus extraction; Apple Silicon for the full 12-generator run</div></div>
       <div class="r"><div class="k">Data</div><div class="v">Echoes (12 generators, 4,468 AI tracks) · Free Music Archive (human reference)</div></div>
     </div>
@@ -190,8 +339,8 @@
 <!-- NUMBERS -->
 <section class="section">
   <div class="wrap">
-    <p class="eyebrow">The honest scorecard</p>
-    <h2>Every number, in context</h2>
+    <p class="eyebrow">The scorecard</p>
+    <h2>The numbers</h2>
     <div class="kpis">
       <div class="kpi"><div class="big">0.48</div><div class="lab">old CNN · unseen generator</div></div>
       <div class="kpi"><div class="big">0.96</div><div class="lab">per-stem · in-mixture</div></div>
@@ -209,12 +358,13 @@
 <section class="section">
   <div class="wrap narrow">
     <p class="eyebrow">What's next</p>
-    <h2>Sharper stems, harder cases</h2>
-    <p>Everything here rides on the quality of the stem separation. Meta's newer separator, <strong>DeFormer</strong>
-      (12 stems), should give cleaner parts — which could sharpen these exact features and, ideally, start to close the
-      MusicGen gap. It needs more GPU memory than the free hardware I used, so it's the natural next evaluation leg
-      rather than a drop-in change. Beyond that: more generators as they appear, and domain-adaptation methods to push
-      unseen-generator performance higher still.</p>
+    <h2>Where this goes next</h2>
+    <p>Everything here rides on stem quality, so the obvious lever was a better separator. I A/B'd Meta's 12-stem
+      <strong>DeFormer</strong> against Demucs head-to-head: cleaner parts, but no cross-generator payoff — mean AUC
+      moved <span class="stat">−0.013</span> and the generalization gap didn't narrow. So production stays on Demucs
+      (which is also the license I can ship). The real frontier is elsewhere: more generators as they appear,
+      domain-adaptation to push unseen-generator AUC past 0.84, closing the MusicGen gap, and the honest one — a proper
+      re-performance benchmark to test the bet this whole project rests on.</p>
     <p style="margin-top:18px"><a href="/">← Try the detector</a></p>
   </div>
 </section>

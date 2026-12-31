@@ -29,7 +29,16 @@ import numpy as np
 # ---- config (override via globals before exec) ---------------------------
 BASE             = globals().get("BASE", "/content/drive/MyDrive/02 Research/AI Music Detection (StructuralPrint)/StructuralPrint")
 CODE_DIR         = globals().get("CODE_DIR", BASE + "/code")
-OUT_NPZ          = globals().get("OUT_NPZ", BASE + "/features/echoes_perstem.npz")
+# separator backend: "demucs" (htdemucs_6s, production/MIT) or "deformer"
+# (12-stem, research/CC-BY-NC; see docs/DEFORMER_AB_PLAN.md). DeFormer is mapped
+# down to the same 6 stems in src/deformer_separate.py (Design A), so the
+# features and the LOPO harness are identical and only the separator varies.
+SEPARATOR        = globals().get("SEPARATOR", "demucs")
+DEFORMER_SRC     = globals().get("DEFORMER_SRC", CODE_DIR + "/deformer_separate.py")
+# default output keeps the two runs side by side (…_deformer.npz for DeFormer)
+_DEF_OUT         = BASE + ("/features/echoes_perstem_deformer.npz" if SEPARATOR == "deformer"
+                           else "/features/echoes_perstem.npz")
+OUT_NPZ          = globals().get("OUT_NPZ", _DEF_OUT)
 ECHOES_REPO      = globals().get("ECHOES_REPO", "Octavian97/Echoes")
 ECHOES_DIR       = globals().get("ECHOES_DIR", "/content/echoes")   # local cache; NOT Drive (avoid syncing 8.6 GB)
 MAX_PER_PROVIDER = globals().get("MAX_PER_PROVIDER", None)
@@ -177,6 +186,24 @@ else:                                          # fallback: run the full module b
 assert "song_features" in _ns, "song_features() not found in stem_features_v2.py -- check STEM_SRC path."
 song_features = _ns["song_features"]
 print(">> extractor: song_features() reused from", STEM_SRC)
+
+# ---- 3b) optional separator swap: DeFormer (Design A) --------------------
+# song_features() resolves `separate` and `_SR` from its own module globals
+# (_ns), so monkeypatching _ns["separate"] redirects it to DeFormer without
+# touching the feature code. htdemucs still loads above (tiny) and sets _SR;
+# DeFormer uses the same 44100 contract. See src/deformer_separate.py.
+if SEPARATOR == "deformer":
+    _dns = {"TARGET_SR": _ns.get("_SR", 44100),
+            "DEFORMER_CKPT": globals().get("DEFORMER_CKPT", "deformer_s.pt")}
+    for _k in ("DEFORMER_REPO", "DEFORMER_DEVICE", "DEFORMER_INPUT_TORCH"):
+        if _k in globals():
+            _dns[_k] = globals()[_k]
+    with open(DEFORMER_SRC) as _df:
+        exec(compile(_df.read(), DEFORMER_SRC, "exec"), _dns)
+    _ns["separate"] = _dns["separate"]      # song_features() now separates with DeFormer
+    print(">> separator: DeFormer via", DEFORMER_SRC, "| ckpt", _dns["DEFORMER_CKPT"])
+else:
+    print(">> separator: Demucs htdemucs_6s (default)")
 
 # ---- 4) extract over the corpus (with checkpoint / resume) ---------------
 def _save_npz(path, X, y, gen, paths, feat_names):

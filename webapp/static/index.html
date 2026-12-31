@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>StructuralPrint — detecting AI music by its structure</title>
+<title>StructuralPrint — the AI-music detector that doesn't break on the next model</title>
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -13,21 +13,32 @@
     <a class="brand" href="/">Structural<b>Print</b></a>
     <div class="links">
       <a href="/" class="on">Detector</a>
-      <a href="/methods.html">Methods &amp; Story</a>
       <a href="/benchmark.html">Benchmark</a>
+      <a href="/methods.html">Methods &amp; Story</a>
+      <a href="#platforms">For platforms</a>
     </div>
   </div>
 </nav>
 
 <header class="section first hero">
   <div class="wrap">
-    <p class="eyebrow">AI-music detection · research prototype</p>
-    <h1>Written by a person,<br/>or built by a machine?</h1>
-    <p class="lead">StructuralPrint answers that from a song's <em>architecture</em> — how its
-      instruments are arranged over time — not from audio fingerprints that break on the next model.</p>
-    <p class="meta-line">Runs locally · nothing is uploaded · 30-second analysis window</p>
+    <p class="eyebrow">AI-music detection · <span class="free">free</span></p>
+    <h1>An AI-music detector that reads<br/>a song's composition.</h1>
+    <p class="lead">StructuralPrint reads a song's <em>composition</em> — how its instruments are arranged over
+      time — instead of audio fingerprints or watermarks. So it catches generators it has never seen, and holds
+      its verdict through the edits that wash watermarks off and fool spectral detectors.</p>
 
+    <!-- PROOF STRIP: the wedge, up front -->
+    <div class="proof">
+      <div class="p"><div class="n">92%</div><div class="l">of AI tracks stay caught across a 9-edit attack suite — including the pitch, speed and reverb edits that strip the AudioSeal watermark</div></div>
+      <div class="p"><div class="n">7&#8202;/&#8202;8</div><div class="l">tracks from a generator released after training, flagged — the open neural SOTA caught 1</div></div>
+      <div class="p"><div class="n">0.84</div><div class="l">AUC on generators never seen in training — a whole-song CNN scores 0.48 (chance)</div></div>
+    </div>
+    <p class="proof-more"><a href="/benchmark.html">See the full head-to-head benchmark &rarr;</a></p>
+
+    <!-- ANALYZER -->
     <div class="analyzer">
+      <p class="eyebrow" style="margin-bottom:14px">Try it on your own song</p>
       <div id="drop" class="drop">
         <div class="big">Drop an audio file to analyze</div>
         <div class="hint">or click to choose — mp3 · wav · flac · m4a · ogg — up to 60 MB</div>
@@ -41,6 +52,8 @@
 
       <div id="err" class="err"></div>
 
+      <p class="meta-line">Free · a 30-second window is analyzed, then the file is deleted — nothing is stored</p>
+
       <div id="progress" class="progress">
         <div class="steps">
           <div class="step">Read audio</div>
@@ -49,7 +62,7 @@
           <div class="step">Score</div>
         </div>
         <div class="bar"><i id="barfill"></i></div>
-        <div class="note">Stem separation is the slow step — about 10–20 seconds on a laptop.</div>
+        <div class="note">Stem separation is the slow step — about 10–20 seconds.</div>
       </div>
 
       <div id="results" class="results">
@@ -81,11 +94,41 @@
   </div>
 </header>
 
+<!-- SEE IT IN ACTION -->
+<section class="section" id="demo">
+  <div class="wrap">
+    <p class="eyebrow">See it in action</p>
+    <h2>The same track, before and after one edit</h2>
+    <p class="lead">Here is one Google Lyria track — from a generator that didn't exist when the model was trained —
+      before and after a 10% speed-up. That single edit <em>completely erases</em> the industry's AudioSeal
+      watermark. StructuralPrint barely moves.</p>
+
+    <div class="demos">
+      <div class="demo">
+        <div class="dhead"><span class="dtag">Google Lyria · “Ambient”</span><span class="dedit">original</span></div>
+        <div class="meter"><div class="scale"><div class="tick" style="left:97%"></div></div>
+          <div class="ends"><span>Human</span><span>AI</span></div></div>
+        <div class="dverdict ai">97<span class="u">% likely AI</span></div>
+        <div class="dnote">A generator released <em>after</em> training — flagged on structure alone.</div>
+      </div>
+      <div class="demo">
+        <div class="dhead"><span class="dtag">Same song</span><span class="dedit atk">sped up 10%</span></div>
+        <div class="meter"><div class="scale"><div class="tick" style="left:96%"></div></div>
+          <div class="ends"><span>Human</span><span>AI</span></div></div>
+        <div class="dverdict ai">96<span class="u">% likely AI</span></div>
+        <div class="dnote">The edit that erases the AudioSeal watermark. The verdict holds.</div>
+      </div>
+    </div>
+    <p class="proof-more">Real results. See all 36 attacked tracks and the SONICS head-to-head on the
+      <a href="/benchmark.html">benchmark &rarr;</a></p>
+  </div>
+</section>
+
 <!-- HOW IT WORKS -->
 <section class="section" id="how">
   <div class="wrap">
     <p class="eyebrow">How it works</p>
-    <h2>It reads the arrangement, not the audio</h2>
+    <h2>What the model actually measures</h2>
     <p class="lead">Most detectors hunt for artifacts — subtle noise a specific generator leaves in the waveform.
       Those clues vanish the moment a new model appears. StructuralPrint asks a sturdier question:
       is this song <em>composed</em> like something a human made?</p>
@@ -122,7 +165,7 @@
 <section class="section" id="research">
   <div class="wrap">
     <p class="eyebrow">The evidence</p>
-    <h2>The real test: generators it has never seen</h2>
+    <h2>Generators it was never trained on</h2>
     <p class="lead">Scoring well on familiar models is easy. The honest test is a brand-new generator. So the model is
       evaluated <em>leave-one-generator-out</em>: trained on 11 AI generators, tested on a 12th it never saw — repeated for all twelve.</p>
 
@@ -155,10 +198,36 @@
   </div>
 </section>
 
+<!-- FOR PLATFORMS -->
+<section class="section" id="platforms">
+  <div class="wrap">
+    <p class="eyebrow">For platforms</p>
+    <h2>Detection that needs no watermark</h2>
+    <p class="lead">Most AI music carries no watermark — and the ones that do can be stripped with a tempo change.
+      StructuralPrint reads the music itself, so it keeps working on uploads from generators that don't cooperate
+      and files that have been re-encoded or edited. It's built to sit in an ingestion or moderation pipeline —
+      streaming, distribution, sync licensing, rights management.</p>
+
+    <div class="two">
+      <div class="panel">
+        <h3>Free for anyone</h3>
+        <p>The web detector is free to use, one track at a time — for artists, journalists, A&amp;R, or anyone who
+          just needs to check a song.</p>
+      </div>
+      <div class="panel">
+        <h3>API for platforms</h3>
+        <p>A batch API for high-volume upload screening is in development. If you're screening catalogues or
+          user uploads at scale, get in touch.</p>
+      </div>
+    </div>
+    <p class="proof-more"><a href="mailto:CONTACT@EXAMPLE.COM?subject=StructuralPrint%20for%20platforms">Get in touch &rarr;</a></p>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
-    StructuralPrint — a research prototype by Griffin Hayward<br/>
-    Built in Python · Demucs · librosa · scikit-learn · FastAPI · Trained on the Echoes corpus vs the Free Music Archive<br/>
+    StructuralPrint — AI-music provenance from compositional structure.<br/>
+    An independent project by Griffin Hayward · Built in Python · Demucs · librosa · scikit-learn · FastAPI · Trained on the Echoes corpus vs the Free Music Archive<br/>
     A likelihood, not a verdict — best read alongside other evidence.
   </div>
 </footer>

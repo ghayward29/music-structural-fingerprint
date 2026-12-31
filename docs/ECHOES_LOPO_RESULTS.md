@@ -65,6 +65,22 @@ in-domain ≈ 0.93), the result **survives a content-matched control**, and it
 opposite of the whole-song CNN baseline, which collapsed to ~chance on unseen
 generators.
 
+## Separator A/B: does a 12-stem separator help? (No)
+
+We tested whether swapping the 6-stem `htdemucs_6s` separator for the 12-stem
+**DeFormer-S** improves cross-generator generalization, on a basename-aligned
+4-generator slice (acestep, audioldm, brev, diffrhythm — 100 each + 292 FMA
+humans, the same 692 tracks per arm, identical harness).
+
+**Result: reject — DeFormer does not help.** Mean Δ (DeFormer − Demucs) across
+6 model×arm cells = **−0.013** (wrong direction), no cell clears the +0.02–0.03
+adoption bar, and the generalization gap is equal-or-wider in 5/6 cells. The
+headline HGB/all is a tie leaning to Demucs (**0.768 vs 0.761**) — and 0.768
+reproduces the full-corpus Demucs baseline (≈0.765) on this slice. The extra
+stems add no cross-generator structural signal the 6-stem split doesn't already
+expose. Production stays on Demucs (MIT); DeFormer (CC-BY-NC) buys nothing here.
+Full table and verdict: [`ECHOES_AB_p100.md`](ECHOES_AB_p100.md).
+
 ## Reproduce
 
 ```

@@ -34,6 +34,10 @@ NPZ_B     = globals().get("NPZ_B", BASE + "/features/echoes_perstem_deformer.npz
 LABEL_A   = globals().get("LABEL_A", "demucs")
 LABEL_B   = globals().get("LABEL_B", "deformer")
 OUT_MD    = globals().get("OUT_MD", None)        # path to also write the table; None = print only
+# Restrict BOTH files to the tracks present in both (matched by audio basename)
+# before running LOPO. Use this when one arm is a subsample of the other, so the
+# comparison is on the IDENTICAL track set rather than full-vs-subset.
+ALIGN_BASENAMES = globals().get("ALIGN_BASENAMES", False)
 
 # harness config shared by BOTH runs (keep identical -> only the separator varies)
 ARMS           = globals().get("ARMS", ["all", "consistency", "lowvar"])
@@ -81,11 +85,38 @@ def _scores(ns):
     return out
 
 
+def _align_common(npz_a, npz_b, out_a, out_b):
+    """Filter both npz to tracks whose audio basename is in BOTH files, so a
+    subsampled arm is scored against the SAME tracks in the other arm (fair A/B
+    on a subset). Echoes/FMA basenames are unique, so basename match is safe."""
+    da = np.load(npz_a, allow_pickle=True)
+    db = np.load(npz_b, allow_pickle=True)
+    ba = [os.path.basename(str(p)) for p in da["paths"]]
+    bb = [os.path.basename(str(p)) for p in db["paths"]]
+    common = set(ba) & set(bb)
+
+    def _w(d, names, out):
+        m = np.array([n in common for n in names], bool)
+        np.savez_compressed(out, X=d["X"][m], y=d["y"][m], gen=d["gen"][m],
+                            feat_names=d["feat_names"], paths=d["paths"][m])
+        return int(m.sum())
+
+    na, nb = _w(da, ba, out_a), _w(db, bb, out_b)
+    print(f">> aligned on {len(common)} common tracks by basename "
+          f"(A kept {na}, B kept {nb})")
+    return out_a, out_b
+
+
 def compare():
     print(f">> A = {LABEL_A}: {NPZ_A}")
     print(f">> B = {LABEL_B}: {NPZ_B}")
-    A = _scores(_harness(NPZ_A))
-    B = _scores(_harness(NPZ_B))
+    na, nb = NPZ_A, NPZ_B
+    if ALIGN_BASENAMES:
+        na, nb = _align_common(NPZ_A, NPZ_B,
+                               BASE + "/features/_ab_align_A.npz",
+                               BASE + "/features/_ab_align_B.npz")
+    A = _scores(_harness(na))
+    B = _scores(_harness(nb))
 
     lines = [
         f"### Separator A/B: {LABEL_A} vs {LABEL_B} (mean LOPO AUC)",
